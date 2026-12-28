@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Working Space — D4 Administrasi Bisnis • Abdul Hakim</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .flip-digit {
+      min-width: 3rem; height: 3.3rem;
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 0.75rem; font-weight: 800; font-size: 1.45rem;
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148,163,184,.35); border-radius: 999px; }
+    .fade-in { animation: fadeIn .18s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-[#0b0f19] dark:text-slate-100 min-h-screen antialiased overflow-x-hidden">
+
+  <!-- Mobile Sidebar Overlay -->
+  <div id="mobile-overlay" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
+  <div class="flex min-h-screen">
+    <!-- Fixed Left Sidebar -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-[#0f1523] border-r border-slate-200 dark:border-slate-800/90 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <div class="overflow-y-auto flex-1">
+        <!-- Brand Header -->
+        <div class="h-16 px-4 flex items-center justify-between border-b border-slate-200 dark:border-slate-800/80">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-blue-600/20 shrink-0">
+              <i data-lucide="layers" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <h1 class="text-sm font-extrabold tracking-tight truncate">Working Space</h1>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 font-medium truncate">D4 Adm. Bisnis • Abdul Hakim</p>
+            </div>
+          </div>
+          <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Global Active Semester Selector -->
+        <div id="sidebar-semester-box" class="px-3 pt-4 pb-2"></div>
+
+        <!-- Main Navigation -->
+        <div class="px-3 py-2">
+          <p class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Modul Utama</p>
+          <nav id="sidebar-nav" class="space-y-1"></nav>
+        </div>
+      </div>
+
+      <!-- Footer Data Controls -->
+      <div class="p-3 border-t border-slate-200 dark:border-slate-800/80 space-y-2 bg-slate-50/70 dark:bg-[#0c111d]">
+        <div class="grid grid-cols-2 gap-1.5">
+          <button onclick="exportJSON()" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-semibold bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-blue-500"></i> Export
+          </button>
+          <label class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-semibold bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 transition cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5 text-emerald-500"></i> Import
+            <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+          </label>
+        </div>
+        <button onclick="openResetModal()" class="w-full flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-900/50 hover:bg-rose-100 dark:hover:bg-rose-950/60 transition">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Data Sem 1
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="flex-1 lg:pl-64 flex flex-col min-w-0">
+      <!-- Sticky Topbar -->
+      <header class="sticky top-0 z-30 h-16 px-4 sm:px-6 bg-white/85 dark:bg-[#0b0f19]/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="min-w-0">
+            <h2 id="topbar-title" class="text-sm sm:text-base font-extrabold truncate">Beranda</h2>
+            <p id="topbar-sub" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Working Space Overview</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="topbar-sem-pill" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/60">
+            Fokus: Semester 1
+          </span>
+          <button onclick="toggleTheme()" title="Ganti Dark/Light Mode" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            <i id="theme-icon" data-lucide="sun" class="w-4 h-4 text-amber-500"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic Module Container -->
+      <main id="app-content" class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto"></main>
+    </div>
+  </div>
+
+  <!-- Reusable Modal -->
+  <div id="modal-backdrop" onclick="if(event.target===this) closeModal()" class="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 id="modal-title" class="text-sm font-extrabold">Modal</h3>
+        <button onclick="closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-5 max-h-[78vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS, HELPERS & SAFE GUARDS
+    // =========================================================================
+    const STORAGE_KEY = 'student_workspace_v4';
+    const SEMESTERS = [1, 2, 3, 4, 5, 6, 7, 8];
+    const DAYS = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+    const DAY_SHORT = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+    const TIME_SLOTS = ['06:00', '08:00', '10:00', '12:00', '14:00', '16:00', '18:00', '20:00', '22:00'];
+    const GRADE_PTS = { 'A': 4.0, 'A-': 3.7, 'AB': 3.5, 'B+': 3.3, 'B': 3.0, 'BC': 2.5, 'C': 2.0, 'D': 1.0, 'E': 0.0 };
+    const TB_CATS = {
+      work: { label: 'Work (Kerjaan)', cls: 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30' },
+      learning: { label: 'Learning (Belajar)', cls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30' },
+      selfdev: { label: 'Self Development', cls: 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30' },
+      rest: { label: 'Istirahat / Kuliah', cls: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30' }
+    };
+    const QUOTES = [
+      { text: 'Konsistensi kecil setiap hari mengalahkan motivasi besar yang hanya sesekali.', author: 'James Clear' },
+      { text: 'Data tanpa aksi hanyalah angka; strategi tanpa data hanyalah tebakan.', author: 'Business Analytics Principle' },
+      { text: 'Mulai dari tempatmu berada, gunakan apa yang kamu punya, lakukan yang terbaik.', author: 'Arthur Ashe' },
+      { text: 'Disiplin adalah memilih antara apa yang kamu inginkan sekarang dan apa yang paling kamu impikan.', author: 'Abraham Lincoln' }
+    ];
+    const MODULES = [
+      { id: 'beranda', label: 'Beranda', sub: 'Working Space Overview', icon: 'layout-dashboard' },
+      { id: 'weekly', label: 'Weekly & Agenda', sub: 'Ritme, Habit, Time-Blocking & Kalender', icon: 'calendar-range' },
+      { id: 'akademik', label: 'Akademik', sub: 'Academic Hub (Semester 1–8)', icon: 'graduation-cap' },
+      { id: 'karier', label: 'Karier & Portofolio', sub: 'Loker, Pengalaman, Skill & Proyek', icon: 'briefcase' },
+      { id: 'manifest', label: 'Manifestation', sub: 'Journal, Refleksi & Spotify', icon: 'sparkles' },
+      { id: 'keuangan', label: 'Keuangan', sub: 'Student Finance & Tabungan', icon: 'wallet' }
+    ];
+
+    let charts = { gpa: null, finance: null };
+    let clockTimer = null;
+    let idSeq = 2000;
+    const uid = () => ++idSeq;
+
+    function refreshIcons() {
+      if (window.lucide && lucide.createIcons) lucide.createIcons();
+    }
+    function getWIB() {
+      const now = new Date();
+      return new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 7 * 3600000);
+    }
+    function isoDate(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function fmtIndo(iso) {
+      if (!iso) return '-';
+      const p = String(iso).split('-').map(Number);
+      if (p.length !== 3) return iso;
+      return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+    function fmtRp(n) { return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID'); }
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+    function countdownBadge(dl, done) {
+      if (done) return { text: 'Selesai', cls: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' };
+      if (!dl) return { text: 'Tanpa DL', cls: 'bg-slate-200 dark:bg-slate-800 text-slate-500' };
+      const today = isoDate(getWIB());
+      const diff = Math.round((new Date(dl) - new Date(today)) / 86400000);
+      if (diff < 0) return { text: `Telat ${Math.abs(diff)}h`, cls: 'bg-rose-500/15 text-rose-600 dark:text-rose-400' };
+      if (diff === 0) return { text: 'Hari Ini', cls: 'bg-amber-500/15 text-amber-600 dark:text-amber-400' };
+      return { text: `H-${diff}`, cls: 'bg-blue-500/15 text-blue-600 dark:text-blue-400' };
+    }
+
+    // =========================================================================
+    // 2. ACTUAL SEMESTER 1 USER DATA (ALL 76 TASKS, 8 COURSES, 7 EXAMS, ETC.)
+    // =========================================================================
+    const SEM1_RAW_TASKS = [
+      ['Matbis','Matbis','2026-09-17','Sedang',1],
+      ['Membuat laporan keuangan','Akuntansi Jasa','2026-09-30','Sedang',1],
+      ['Membuat Summary','Akuntansi Jasa','2026-09-15','Sedang',1],
+      ['Meriset Ide Bisnis','Kewirausahaan','2026-09-15','Sedang',1],
+      ['Presentasi Buku Quantum Learning','Pengembangan Diri','2026-09-22','Tinggi',1],
+      ['TS Quantum Learning','Pengembangan Diri','2026-09-22','Tinggi',1],
+      ['Foto Ular','Pengembangan Diri','2026-11-18','Tinggi',1],
+      ['Volunteer','Pengembangan Diri','2026-12-16','Sedang',1],
+      ['Bikin Buku','Pengembangan Diri','2026-12-16','Sedang',1],
+      ['Membeli Buku Self Developement','Pengembangan Diri','2026-12-16','Sedang',1],
+      ['Membuat 12 Tenses','English','2026-09-18','Rendah',1],
+      ['Mengerjakan Tugas Matbis BAB 2','Matematika Bisnis','2026-09-14','Rendah',1],
+      ['Laporan volunteer Survey','Pengembangan Diri','2026-12-16','Sedang',1],
+      ['Membuat Tabel Persamaan Akuntansi','Akuntansi Jasa','2026-09-24','Sedang',1],
+      ['Makalah','Akuntansi Jasa','2026-09-24','Sedang',1],
+      ['Mengerjakan Soal Depresiasi','Matematika Bisnis','2026-09-28','Rendah',1],
+      ['Print Foto Model','English','2026-09-22','Sedang',1],
+      ['Membuat Skenario','English','2026-09-29','Sedang',1],
+      ['Mendeskripsikan Model','English','2026-09-29','Sedang',1],
+      ['TS Buku Ke-2','Pengembangan Diri','2026-09-29','Tinggi',1],
+      ['Menulis Materi','Pengantar Manajemen Bisnis','2026-09-24','Rendah',1],
+      ['Tugas Akjas','Akuntansi Jasa','2026-10-10','Sedang',1],
+      ['Diskusi Bersama kelompok','Kewirausahaan','2026-10-01','Sedang',1],
+      ['Solve Study Case','Pengantar Manajemen Bisnis','2026-09-24','Rendah',1],
+      ['membuat rangkuman materi ke-2','Pendidikan Pancasila','2026-10-02','Sedang',1],
+      ['Mengerjakan Topik 2','Akuntansi Jasa','2026-09-29','Sedang',1],
+      ['Mengerjakan Soal Bunga Tunggal','Matematika Bisnis','2026-09-30','Sedang',1],
+      ['Membuat kalimat active & passive','English','2026-10-06','Sedang',1],
+      ['membuat describe paragraph','English','2026-10-06','Sedang',1],
+      ['membuat draft pekerjaan','English','2026-10-06','Sedang',1],
+      ['membuat video drama yang berhubungan dengan pekerjaan','English','2026-10-06','Sedang',1],
+      ['mengerjakan soal soal','Matematika Bisnis','2026-10-05','Sedang',1],
+      ['Membuat presentasi hasil wawancara','Kewirausahaan','2026-10-08','Sedang',1],
+      ['Mengerjakan topik 3','Akuntansi Jasa','2026-10-08','Sedang',1],
+      ['TS Buku ke-3','Pengembangan Diri','2026-10-06','Tinggi',1],
+      ['Mengerjakan Tugas Bunga','Matematika Bisnis','2026-10-07','Rendah',1],
+      ['menjelasakan place yang berhubungan dengan jurusan','English','2026-10-13','Sedang',1],
+      ['Membuat script introduction','English','2026-10-13','Sedang',1],
+      ['quiz 2','Pengantar Manajemen Bisnis','2026-10-07','Rendah',1],
+      ['mengerjakan soal soal','Matematika Bisnis','2026-10-07','Sedang',1],
+      ['mengerjakan topik 4','Akuntansi Jasa','2026-10-15','Sedang',1],
+      ['Mengerjakan topik 5','Akuntansi Jasa','2026-10-15','Sedang',1],
+      ['Membuat prototype produk','Kewirausahaan','2026-10-15','Tinggi',1],
+      ['Membuat Gerakan Moral','Pendidikan Pancasila','2026-10-23','Sedang',1],
+      ['TS Buku Ke-4','Pengembangan Diri','2026-10-13','Tinggi',1],
+      ['Mindmap Buku 1 & 2','Pengembangan Diri','2026-10-13','Tinggi',1],
+      ['Mengerjalan soal anuitas','Matematika Bisnis','2026-10-19','Sedang',1],
+      ['TS buku AQ','Pengembangan Diri','2026-10-20','Tinggi',1],
+      ['membuar describe object','English','2026-10-20','Sedang',1],
+      ['Membuat quisioner AQ','Pengembangan Diri','2026-10-20','Tinggi',1],
+      ['Membuat Analisis SWOT','Kewirausahaan','2026-10-22','Sedang',1],
+      ['Membuat Laporan Kuliner legendaris','Pengembangan Diri','2026-11-03','Tinggi',1],
+      ['Me resume Materi Obligasi','Matematika Bisnis','2026-11-04','Sedang',1],
+      ['TS Buku Ke-5','Pengembangan Diri','2026-10-20','Tinggi',1],
+      ['TS Buku Ke-6','Pengembangan Diri','2026-11-05','Tinggi',1],
+      ['TS Buku Ke-7','Pengembangan Diri','2026-11-10','Tinggi',1],
+      ['Review buku Hidden Potential','Pengembangan Diri','2026-11-17','Sedang',1],
+      ['Laporan Kuliah Umum','Kewirausahaan','2026-11-16','Rendah',1],
+      ['Laporan','Pengantar Manajemen Bisnis','2026-11-14','Sedang',1],
+      ['Mengerjakan soal soal','Matematika Bisnis','2026-11-10','Sedang',1],
+      ['TS Buku Ke-8','Pengembangan Diri','2026-11-17','Tinggi',1],
+      ['mengerjakan laporan keuangan','Akuntansi Jasa','2026-11-18','Sedang',1],
+      ['Laporan Manbis (KP)','Pengantar Manajemen Bisnis','2026-11-17','Sedang',1],
+      ['membuat draft','English','2026-11-17','Sedang',1],
+      ['Membuat artikel & orasi','Pendidikan Pancasila','2026-12-11','Sedang',1],
+      ['describe process','English','2026-11-24','Sedang',1],
+      ['Laporan proporsal','Kewirausahaan','','Sedang',1],
+      ['Presentasi UAS','English','2026-10-15','Sedang',0],
+      ['pitching deck','Kewirausahaan','2026-12-15','Sedang',1],
+      ['Video Orasi','Pendidikan Pancasila','2026-12-11','Sedang',1],
+      ['Mengerjakan Soal Marginal Cost','Matematika Bisnis','2026-12-09','Sedang',1],
+      ['Membuat RoadMap Kehidupan','Pengantar Manajemen Bisnis','2026-12-09','Tinggi',1],
+      ['membuat presentasi Job','English','2026-12-14','Tinggi',1],
+      ['Membuat Jurnal Tugas 13','Akuntansi Jasa','2026-12-09','Sedang',1],
+      ['Mengerjakan Soal Integral','Matematika Bisnis','2026-12-14','Sedang',1],
+      ['Mengerjakan Integral Lanjutan','Matematika Bisnis','2026-12-16','Sedang',0]
+    ];
+
+    function createDefaultState() {
+      const today = isoDate(getWIB());
+      const semGoals = {
+        1: [
+          { id: 1, icon: '🎓', cat: 'Academic', text: 'IP ≥ 3.50, kenali sistem kampus, aktif di kelas', done: false },
+          { id: 2, icon: '🤝', cat: 'Social', text: 'Circle belajar produktif, sopan dan profesional dengan dosen, LinkedIn aktif', done: true },
+          { id: 3, icon: '🛠', cat: 'Skill', text: 'Skill semester ini: Excel lanjutan, public speaking, analisis data', done: true },
+          { id: 4, icon: '🏛', cat: 'Organizational', text: 'Organisasi / kepanitiaan / UKM', done: true },
+          { id: 5, icon: '🏆', cat: 'Competition', text: 'Lomba bisnis / business plan / case competition', done: false },
+          { id: 6, icon: '⚡', cat: 'Activity', text: 'Seminar / webinar, 2 event per bulan', done: true },
+          { id: 7, icon: '🎯', cat: 'Graduation', text: 'LinkedIn profesional, income', done: true }
+        ],
+        2: [
+          { id: 8, icon: '🎓', cat: 'Academic', text: 'IP ≥ 3.50, kenali sistem kampus, aktif di kelas', done: false },
+          { id: 9, icon: '🤝', cat: 'Social', text: 'Circle belajar produktif, sopan dan profesional dengan dosen, LinkedIn aktif', done: false },
+          { id: 10, icon: '🛠', cat: 'Skill', text: 'Skill semester ini: Excel lanjutan, public speaking, analisis data', done: false },
+          { id: 11, icon: '🏛', cat: 'Organizational', text: 'Organisasi / kepanitiaan / UKM', done: false },
+          { id: 12, icon: '🏆', cat: 'Competition', text: 'Lomba bisnis / business plan / case competition', done: false },
+          { id: 13, icon: '⚡', cat: 'Activity', text: 'Seminar / webinar, 2 event per bulan', done: false },
+          { id: 14, icon: '🎯', cat: 'Graduation', text: 'Lulus tepat waktu, magang 2x, BNSP, LinkedIn profesional, income', done: false }
+        ]
+      };
+      SEMESTERS.forEach(s => { if (!semGoals[s]) semGoals[s] = []; });
+
+      return {
+        theme: 'dark',
+        userName: 'Abdul Hakim',
+        activeSemester: 1,
+        quoteIndex: 0,
+        dailyNotes: 'Fokus akhir Semester 1: tuntaskan 2 tugas tersisa (Presentasi UAS English & Integral Lanjutan Matbis), kejar progres Excel EXCELAB dari 10% ke 100%, dan siapkan portofolio Data & Business Development.',
+        applyingList: [
+          { id: 1, name: 'Magang Business Dev / Marketing Analytics', done: false },
+          { id: 2, name: 'Beasiswa / Paragon Scholarship', done: false },
+          { id: 3, name: 'Business Case / Business Plan Competition', done: false }
+        ],
+        semGoals,
+        gradRoadmap: [
+          { id: 1, goal: 'Lulus tepat waktu', progress: '17 SKS Sem 1', target: 'Tanpa matkul mengulang', strategy: 'Pantau SKS tiap awal semester' },
+          { id: 2, goal: 'Magang 2x', progress: 'Belum / rencana', target: 'Siapkan CV + cari info', strategy: 'Daftar 5 lowongan' },
+          { id: 3, goal: 'Sertifikasi BNSP', progress: 'Pilih skema', target: 'Pilih skema + jadwal uji', strategy: 'Tanya prodi / LSP kampus' },
+          { id: 4, goal: 'LinkedIn profesional', progress: 'Sudah Lumayan', target: 'Profil lengkap + 1 post/minggu', strategy: 'Rutinitas 30 menit/minggu' },
+          { id: 5, goal: 'Income', progress: '[Rp/bulan]', target: '[Rp target]', strategy: 'Mulai 1 sumber dulu' }
+        ],
+        courses: [
+          { id: 101, semester: 1, name: 'Pengantar Manajemen Bisnis', sks: 2, lecturer: 'Abdul Malik / Naafi Yudha', grade: 'A', weight: '35/30/35', attended: 12, total: 14, syllabus: '1. Introduction to Business Administration and Management 2. Organizations and Business Environment 3. Management Functions 4. Administrative Systems and Work Procedures 5. Decision Making in Management 6. Organizational Structure and Job Design 7. Human Resources in Administration 8. Business Communication and Coordination 9. Leadership and Supervision 10. Control and Performance Monitoring 11. Business Ethics and Professionalism' },
+          { id: 102, semester: 1, name: 'Pengembangan Diri', sks: 3, lecturer: 'Sri Raharso', grade: 'AB', weight: '60/20/20', attended: 13, total: 14, syllabus: 'Quantum Learning, AQ, Hidden Potential, Self Development & Volunteer Project' },
+          { id: 103, semester: 1, name: 'Keterampilan Mengetik', sks: 3, lecturer: 'Novi / Ira', grade: 'A', weight: '30/35/35', attended: 14, total: 14, syllabus: 'Touch typing speed & accuracy, dokumen bisnis' },
+          { id: 104, semester: 1, name: 'Kewirausahaan', sks: 2, lecturer: 'Koerniawan', grade: 'A', weight: '50/30/20', attended: 13, total: 14, syllabus: '1. The basic concept of Entrepreneurship; 2. Social entrepreneurship vs Technopreneurship; 3. Core competency and characteristics of an entrepreneur; 4. Generating ideas and seek an opportunity for a new business ideas using SWOT analysis; 5. Risk analysis and mitigation; 6. Basic business research; 7. Business Model Canvas and Pitching' },
+          { id: 105, semester: 1, name: 'English', sks: 1, lecturer: 'Dewi', grade: 'A', weight: '30/30/40', attended: 13, total: 14, syllabus: '1. Introduction including greeting and introducing him/herself and others; 2. A description of something including describing oneself personality and character, describing places, describing jobs, describing objects and its function, telling numbers and simple calculation, describing process; 3. Transaction conversations in a general context including requesting and offering, asking for and giving opinions, asking for and giving reasons, agreeing and disagreeing, and giving and following instructions.' },
+          { id: 106, semester: 1, name: 'Akuntansi Jasa', sks: 2, lecturer: 'Tiara / Arwan Gunawan', grade: 'A', weight: '30/35/35', attended: 13, total: 14, syllabus: '1. General Overview of Accounting Cycle; 2. Definitions and uses of account in recording process & Accounts classification; 3. Recording steps into General Journal, Posting to Ledger and Trial Balance; 4. Cash basis and accrual basis accounting; 5. Income and expense disclosure; 6. Posting adjustment journal to Ledger and Trial balance after adjustment; 7. Income statement, Capital statement, Financial position report; 8. Characteristics and journal entries of Merchandising Company; 9. Journaling for purchase, sales, cash receipt, cash payment and memorial; 10. Account payable ledger and journal; 11. Adjusting Journal entries-periodic and perpetual methods; 12. Worksheet for Merchandising Company; 13. Closing entries and Reversing entries' },
+          { id: 107, semester: 1, name: 'Matematika Bisnis', sks: 3, lecturer: 'Purwaningsih', grade: 'A-', weight: '60/20/20', attended: 12, total: 14, syllabus: '1. Basic mathematical concepts; 2. Series; 3. Depreciation; 4. Interest; 5. Annuity; 6. Bonds; 7. Linear and Nonlinear Functions; 8. Applications of Linear and Nonlinear Functions; 9. Derivatives of Simple and Composite Functions; 10. Applications of Derivatives of Simple and Composite Functions; 11. Integrals and Applications of Integrals; 12. Matrices; 13. Linear Programming.' },
+          { id: 108, semester: 1, name: 'Pendidikan Pancasila', sks: 1, lecturer: 'Tarekh', grade: 'AB', weight: '30/35/35', attended: 14, total: 14, syllabus: 'Nilai-nilai Pancasila, Gerakan Moral, Artikel & Video Orasi' }
+        ],
+        tasks: SEM1_RAW_TASKS.map((t, i) => ({
+          id: 300 + i,
+          semester: 1,
+          title: t[0],
+          course: t[1],
+          deadline: t[2],
+          priority: t[3],
+          done: Boolean(t[4])
+        })),
+        exams: [
+          { id: 501, semester: 1, name: 'Matematika Bisnis', type: 'Ujian', date: '2026-10-30', status: 'Selesai', grade: '44' },
+          { id: 502, semester: 1, name: 'Keterampilan Mengetik', type: 'Kompetisi', date: '2026-10-26', status: 'Selesai', grade: '100' },
+          { id: 503, semester: 1, name: 'English', type: 'Ujian', date: '2026-10-27', status: 'Selesai', grade: '-' },
+          { id: 504, semester: 1, name: 'UTS Pengantar Manajemen Bisnis', type: 'Ujian', date: '2026-10-27', status: 'Selesai', grade: '-' },
+          { id: 505, semester: 1, name: 'UTS Pengembangan Diri', type: 'Proyek', date: '2026-10-27', status: 'Selesai', grade: '-' },
+          { id: 506, semester: 1, name: 'UTS Akuntansi Jasa', type: 'Ujian', date: '2026-10-29', status: 'Selesai', grade: '-' },
+          { id: 507, semester: 1, name: 'UTS Kewirausahaan', type: 'Presentasi', date: '2026-10-29', status: 'Selesai', grade: '-' }
+        ],
+        materials: [
+          { id: 601, semester: 1, title: 'Google Drive Materi Semester 1', course: 'Umum Sem 1', url: 'https://drive.google.com' },
+          { id: 602, semester: 1, title: 'LMS POLBAN — D4 Administrasi Bisnis', course: 'Portal Kuliah', url: 'https://elearning.polban.ac.id' }
+        ],
+        weeklyDays: [
+          { day: 'Senin', event: 'Kuliah + planning mingguan', reminder: 'Cek deadline minggu ini', todos: [{ id: 701, text: 'Susun prioritas tugas', done: false }] },
+          { day: 'Selasa', event: 'Kuliah + kerjakan tugas terdekat', reminder: 'Bawa catatan Akuntansi', todos: [{ id: 702, text: 'Cicil tugas prioritas', done: false }] },
+          { day: 'Rabu', event: 'Latihan skill 1-2 jam', reminder: 'Modul EXCELAB', todos: [{ id: 703, text: 'Latihan Excel Pivot & XLOOKUP', done: false }] },
+          { day: 'Kamis', event: 'Kuliah + study circle', reminder: 'Review Matbis', todos: [{ id: 704, text: 'Diskusi soal bersama circle', done: false }] },
+          { day: 'Jumat', event: 'Organisasi / kompetisi', reminder: 'Koordinasi tim', todos: [{ id: 705, text: 'Rapat / riset lomba bisnis', done: false }] },
+          { day: 'Sabtu', event: 'Karier & income: LinkedIn, networking, bisnis/konten', reminder: '1 post LinkedIn', todos: [{ id: 706, text: 'Update profil & portofolio', done: false }] },
+          { day: 'Minggu', event: 'Review mingguan, journaling, istirahat', reminder: 'Backup data JSON', todos: [{ id: 707, text: 'Weekly review & reset energi', done: false }] }
+        ],
+        habits: [
+          { id: 751, name: 'Baca 20 menit', days: [0,0,0,0,0,0,0] },
+          { id: 752, name: 'Review catatan 15 menit', days: [0,0,0,0,0,0,0] },
+          { id: 753, name: 'Journaling 5 menit', days: [0,0,0,0,0,0,0] },
+          { id: 754, name: 'Beres Beres', days: [0,0,0,0,0,0,0] },
+          { id: 755, name: 'Ngaji', days: [0,0,0,0,0,0,0] },
+          { id: 756, name: 'Olahraga', days: [0,0,0,0,0,0,0] },
+          { id: 757, name: 'Nugas', days: [0,0,0,0,0,0,0] }
+        ],
+        timeBlocks: {
+          'Senin_08:00': { text: 'Kuliah + Planning', cat: 'rest' },
+          'Selasa_14:00': { text: 'Kerjakan Tugas Terdekat', cat: 'work' },
+          'Rabu_16:00': { text: 'Latihan Excel (EXCELAB)', cat: 'learning' },
+          'Kamis_14:00': { text: 'Study Circle Matbis', cat: 'learning' },
+          'Jumat_16:00': { text: 'Organisasi / Kompetisi', cat: 'work' },
+          'Sabtu_10:00': { text: 'LinkedIn & Portofolio', cat: 'selfdev' },
+          'Minggu_18:00': { text: 'Weekly Review & Journal', cat: 'selfdev' }
+        },
+        agendaEvents: [
+          { id: 801, date: today, title: 'Evaluasi Akhir Semester 1', type: 'Akademik' }
+        ],
+        jobs: [
+          { id: 901, role: 'Business Development Intern', company: 'Target Magang #1', date: today, applied: false, interview: false, callback: false }
+        ],
+        experiences: [
+          { id: 911, title: 'PEMIRA', category: 'Kepanitiaan', role: 'Fundraising', period: '2026-09-25 s.d. 2026-12-25', status: 'Berjalan', desc: 'Menghasilkan target profit sebesar Rp 6.000.000' },
+          { id: 912, title: 'FKAN', category: 'Lomba', role: 'Typing Speed', period: '2026-10-18', status: 'Selesai', desc: 'Mendapatkan TOP 5' },
+          { id: 913, title: 'Seminar PARAGON Scholarship', category: 'Seminar / Event', role: 'Audience', period: '2026-09-03', status: 'Selesai', desc: 'Mendapatkan insight baru' },
+          { id: 914, title: 'Kuliah Umum (Know Yourself Grow Yourself)', category: 'Seminar / Event', role: 'Designer', period: '2026-10-20', status: 'Selesai', desc: 'Mendapatkan insight baru mengenai portal job dan tips job' },
+          { id: 915, title: 'LKMM-TH', category: 'Kepanitiaan', role: 'Anggota', period: '2026-09-18', status: 'Selesai', desc: 'Mendapatkan pelatihan mengenai internal himpunan' },
+          { id: 916, title: 'LKMM-TD', category: 'Kepanitiaan', role: 'Bendahara', period: '2026-11-20 s.d. 2026-12-06', status: 'Selesai', desc: 'Mendapatkan pelatihan manajerial tingkat dasar' }
+        ],
+        skills: [
+          { id: 931, name: 'Latihan Excel (EXCELAB)', status: 'Berjalan', pct: 10 },
+          { id: 932, name: 'Touch Typing Speed (FKAN Top 5)', status: 'Unggul', pct: 95 },
+          { id: 933, name: 'Public Speaking & Facilitation', status: 'Aktif', pct: 75 },
+          { id: 934, name: 'Analisis Data & Keuangan Dasar', status: 'Belajar', pct: 40 }
+        ],
+        certs: [
+          { id: 941, title: 'TOP 5 Typing Speed Competition', issuer: 'FKAN', cred: 'FKAN-2026' },
+          { id: 942, title: 'Peserta LKMM-TH & Bendahara LKMM-TD', issuer: 'Himpunan / Kampus', cred: 'LKMM-2026' }
+        ],
+        portfolios: [
+          { id: 951, title: 'Ambassador', org: 'Skulling', role: 'Ambassador', status: 'Berjalan', url: 'https://duta.skuling.id/beranda', desc: 'Memperkenalkan aplikasi Skuling ke para siswa sekolah' },
+          { id: 952, title: 'PADUKA', org: 'Skulling Program', role: 'Mentor', status: 'Selesai', url: 'https://www.linkedin.com/in/abdul-hakim-b191572ab/', desc: 'Mengajarkan para murid siswa untuk mempersiapkan UTBK' },
+          { id: 953, title: 'Sosialisasi', org: 'Summit Institute For Development', role: 'Field Facilitator', status: 'Selesai', url: 'https://www.linkedin.com/in/abdul-hakim-b191572ab/', desc: 'Memberikan sosialisasi terkait aplikasi data entry untuk ibu kader & ibu bidan' }
+        ],
+        spotifyUrl: 'https://open.spotify.com/playlist/37i9dQZF1DX8Uebhn9wzrS',
+        journals: {
+          [today]: 'Semester 1 hampir selesai: 74 dari 76 tugas sudah tuntas. Fokus minggu ini menyelesaikan Presentasi UAS English dan Integral Lanjutan Matbis, lalu lanjut upgrade skill Excel.'
+        },
+        reflection: {
+          rencana: 'Selesaikan 2 tugas tersisa di Semester 1 dan lanjutkan modul EXCELAB.',
+          kebiasaan: 'Baca 20 menit, review catatan 15 menit, ngaji, olahraga, dan journaling.',
+          gratitude: 'Bersyukur bisa aktif di PEMIRA (profit Rp 6 jt), Skuling, Summit Institute, dan meraih TOP 5 FKAN.',
+          goals: 'IP ≥ 3.50, kuasai Excel & Analisis Data, dan siap magang BD / Marketing / Data Analyst.'
+        },
+        manifestLists: {
+          goals: [
+            { id: 961, text: 'IP Semester 1 ≥ 3.50 tanpa matkul mengulang', done: false },
+            { id: 962, text: 'Tuntaskan kursus EXCELAB 100%', done: false },
+            { id: 963, text: 'Bangun portofolio BD, Marketing & Data Analyst', done: false }
+          ],
+          affirmation: [
+            { id: 964, text: 'Saya disiplin, analitis, dan terus bertumbuh setiap hari', done: true }
+          ],
+          learn: [
+            { id: 965, text: 'Excel Pivot Table, XLOOKUP & Data Cleaning', done: false },
+            { id: 966, text: 'SQL Dasar & Looker Studio', done: false }
+          ],
+          manifested: [
+            { id: 967, text: 'Profit Fundraising PEMIRA Rp 6.000.000 tercapai', done: true },
+            { id: 968, text: 'TOP 5 Typing Speed FKAN', done: true }
+          ]
+        },
+        budgetLimit: 1500000,
+        transactions: [
+          { id: 981, date: today, title: 'Uang Saku Bulanan', category: 'Uang Saku', type: 'income', amount: 1500000 },
+          { id: 982, date: today, title: 'Makan & Minum Mingguan', category: 'Makan', type: 'expense', amount: 300000 },
+          { id: 983, date: today, title: 'Transportasi & Print Tugas', category: 'Kuliah', type: 'expense', amount: 120000 }
+        ],
+        savings: [
+          { id: 991, title: 'Dana Darurat Mahasiswa', current: 500000, target: 2500000 },
+          { id: 992, title: 'Sertifikasi & Kursus Data', current: 250000, target: 1000000 }
+        ]
+      };
+    }
+
+    function normalizeState(raw) {
+      const def = createDefaultState();
+      if (!raw || typeof raw !== 'object') return def;
+      const s = { ...def, ...raw };
+      s.activeSemester = Math.min(8, Math.max(1, Number(s.activeSemester) || 1));
+      if (!s.semGoals || typeof s.semGoals !== 'object') s.semGoals = def.semGoals;
+      SEMESTERS.forEach(n => { if (!Array.isArray(s.semGoals[n])) s.semGoals[n] = def.semGoals[n] || []; });
+      ['gradRoadmap','courses','tasks','exams','materials','weeklyDays','habits','agendaEvents','jobs','experiences','skills','certs','portfolios','transactions','savings','applyingList'].forEach(k => {
+        if (!Array.isArray(s[k])) s[k] = def[k];
+      });
+      if (!s.timeBlocks || typeof s.timeBlocks !== 'object') s.timeBlocks = def.timeBlocks;
+      if (!s.journals || typeof s.journals !== 'object') s.journals = def.journals;
+      if (!s.reflection || typeof s.reflection !== 'object') s.reflection = def.reflection;
+      if (!s.manifestLists || typeof s.manifestLists !== 'object') s.manifestLists = def.manifestLists;
+      return s;
+    }
+
+    function convertLegacyImport(legacy) {
+      const base = createDefaultState();
+      base.courses = []; base.tasks = []; base.exams = [];
+      base.experiences = []; base.portfolios = [];
+      const sems = legacy.sems || {};
+      Object.keys(sems).forEach(sk => {
+        const sn = Math.min(8, Math.max(1, Number(sk) || 1));
+        const sd = sems[sk] || {};
+        if (Array.isArray(sd.goals)) {
+          base.semGoals[sn] = sd.goals.map(g => ({ id: uid(), icon: g.i || '🎯', cat: g.k || 'Goal', text: g.t || '', done: Boolean(g.d) }));
+        }
+        if (sn === 1 && Array.isArray(sd.grad) && sd.grad.length) {
+          base.gradRoadmap = sd.grad.map(g => ({ id: uid(), goal: g.g || '', progress: g.p || '', target: g.t || '', strategy: g.s || '' }));
+        }
+        if (Array.isArray(sd.courses)) {
+          sd.courses.forEach(c => base.courses.push({ id: uid(), semester: sn, name: c.n || '', sks: Number(c.sks) || 2, lecturer: c.d || '-', grade: c.t || 'A', weight: c.w || '-', attended: 13, total: 14, syllabus: c.f || '' }));
+        }
+        if (Array.isArray(sd.tasks)) {
+          sd.tasks.forEach(t => {
+            const prio = (t.imp && t.urg) ? 'Tinggi' : (t.imp || t.urg) ? 'Sedang' : 'Rendah';
+            base.tasks.push({ id: uid(), semester: sn, title: t.n || '', course: t.c || '-', deadline: t.dl || '', priority: prio, done: Boolean(t.d) });
+          });
+        }
+        if (Array.isArray(sd.exams)) {
+          sd.exams.forEach(ex => base.exams.push({ id: uid(), semester: sn, name: ex.n || '', type: ex.type || 'Ujian', date: ex.date || '', status: ex.st || 'Selesai', grade: ex.g || '-' }));
+        }
+        if (Array.isArray(sd.org)) {
+          sd.org.forEach(o => base.experiences.push({ id: uid(), title: o.n || '', category: o.j || 'Organisasi', role: o.r || '-', period: o.a && o.z && o.a !== o.z ? `${o.a} s.d. ${o.z}` : (o.a || '-'), status: o.s || 'Selesai', desc: o.h || '' }));
+        }
+        if (Array.isArray(sd.proyek)) {
+          sd.proyek.forEach(p => base.portfolios.push({ id: uid(), title: p.n || '', org: p.m || '-', role: p.k || '-', status: p.s || 'Selesai', url: p.l || 'https://linkedin.com', desc: p.h || '' }));
+        }
+        if (sn === 1 && Array.isArray(sd.habits) && sd.habits.length) {
+          base.habits = sd.habits.map(h => ({ id: uid(), name: h.n || '', days: Array.isArray(h.d) && h.d.length === 7 ? h.d : [0,0,0,0,0,0,0] }));
+        }
+      });
+      base.activeSemester = Math.min(8, Math.max(1, Number(legacy.last) || 1));
+      return normalizeState(base);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const def = createDefaultState();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
+          return def;
+        }
+        return normalizeState(JSON.parse(raw));
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    let state = loadState();
+    const ui = {
+      module: 'beranda',
+      taskFilter: 'pending',
+      taskSearch: '',
+      calYear: getWIB().getFullYear(),
+      calMonth: getWIB().getMonth(),
+      calSelected: isoDate(getWIB()),
+      journalDate: isoDate(getWIB())
+    };
+
+    // =========================================================================
+    // 3. UI UTILITIES (THEME, SIDEBAR, MODAL, TOAST, COPY)
+    // =========================================================================
+    function applyTheme() {
+      const isDark = state.theme !== 'light';
+      document.documentElement.classList.toggle('dark', isDark);
+      const icon = document.getElementById('theme-icon');
+      if (icon) icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+      refreshIcons();
+    }
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState(); applyTheme(); renderCharts();
+    }
+    function toggleSidebar(open) {
+      document.getElementById('sidebar')?.classList.toggle('-translate-x-full', !open);
+      document.getElementById('mobile-overlay')?.classList.toggle('hidden', !open);
+    }
+    function openModal(title, html) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = html;
+      const mb = document.getElementById('modal-backdrop');
+      mb.classList.remove('hidden'); mb.classList.add('flex');
+      refreshIcons();
+    }
+    function closeModal() {
+      const mb = document.getElementById('modal-backdrop');
+      mb.classList.add('hidden'); mb.classList.remove('flex');
+    }
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      if (!c) return;
+      const cls = type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-rose-600' : 'bg-blue-600';
+      const el = document.createElement('div');
+      el.className = `${cls} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold fade-in pointer-events-auto`;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast('Disalin ke clipboard untuk CV!', 'success'); }
+      catch (e) { showToast('Gagal menyalin.', 'error'); }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // 4. GLOBAL SEMESTER & NAVIGATION
+    // =========================================================================
+    function pendingCount(sem) {
+      return state.tasks.filter(t => Number(t.semester) === Number(sem) && !t.done).length;
+    }
+    function setActiveSemester(sem) {
+      state.activeSemester = Math.min(8, Math.max(1, Number(sem) || 1));
+      saveState(); renderChrome(); renderModule();
+      showToast(`Fokus beralih ke Semester ${state.activeSemester}`, 'info');
+    }
+    function navigateTo(modId) {
+      ui.module = modId; toggleSidebar(false); renderChrome(); renderModule();
+    }
+    function renderChrome() {
+      const sem = state.activeSemester;
+      const pCount = pendingCount(sem);
+      const semBox = document.getElementById('sidebar-semester-box');
+      if (semBox) {
+        semBox.innerHTML = `
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Semester Aktif</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${pCount ? 'bg-blue-600/15 text-blue-600 dark:text-blue-400' : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'}">${pCount} aktif</span>
+            </div>
+            <select onchange="setActiveSemester(this.value)" class="w-full px-2.5 py-2 rounded-lg text-xs font-bold bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              ${SEMESTERS.map(s => `<option value="${s}" ${sem === s ? 'selected' : ''}>Sem ${s} (${pendingCount(s)} aktif)</option>`).join('')}
+            </select>
+          </div>`;
+      }
+      const nav = document.getElementById('sidebar-nav');
+      if (nav) {
+        nav.innerHTML = MODULES.map(m => `
+          <button onclick="navigateTo('${m.id}')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition ${
+            ui.module === m.id ? 'bg-blue-600 text-white shadow-sm shadow-blue-600/25' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70'
+          }">
+            <i data-lucide="${m.icon}" class="w-4 h-4 shrink-0"></i>
+            <span class="truncate">${m.label}</span>
+          </button>`).join('');
+      }
+      const cur = MODULES.find(m => m.id === ui.module) || MODULES[0];
+      document.getElementById('topbar-title').textContent = cur.label;
+      document.getElementById('topbar-sub').textContent = cur.sub;
+      const pill = document.getElementById('topbar-sem-pill');
+      if (pill) pill.textContent = `Fokus: Semester ${sem}`;
+      refreshIcons();
+    }
+
+    // =========================================================================
+    // 5. MODULE 1: BERANDA
+    // =========================================================================
+    function renderBeranda() {
+      const sem = state.activeSemester;
+      const today = isoDate(getWIB());
+      const semTasks = state.tasks.filter(t => Number(t.semester) === sem);
+      const pending = semTasks.filter(t => !t.done);
+      const overdue = pending.filter(t => t.deadline && t.deadline < today).length;
+      const dueToday = pending.filter(t => t.deadline === today).length;
+      const semExams = state.exams.filter(e => Number(e.semester) === sem);
+      const goals = state.semGoals[sem] || [];
+      const goalsDone = goals.filter(g => g.done).length;
+      const activeJobs = state.jobs.filter(j => j.applied).length;
+      const quote = QUOTES[state.quoteIndex % QUOTES.length];
+
+      return `
+        <div class="space-y-6 fade-in">
+          <!-- Hero + Flip Clock -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7 p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-2.5">
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400">Fokus: Semester ${sem}</span>
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">D4 Administrasi Bisnis</span>
+                </div>
+                <h2 id="greeting-text" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Halo, ${esc(state.userName)} 👋</h2>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Progres tugas Semester ${sem}: <b>${semTasks.length - pending.length}/${semTasks.length} selesai</b> (${pending.length} tersisa).</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0b0f19] border border-slate-200/80 dark:border-slate-800 flex items-start justify-between gap-3">
+                <div>
+                  <p class="text-xs sm:text-sm italic text-slate-700 dark:text-slate-200">"${esc(quote.text)}"</p>
+                  <p class="text-[11px] font-semibold text-blue-600 dark:text-blue-400 mt-1">— ${esc(quote.author)}</p>
+                </div>
+                <button onclick="shuffleQuote()" class="p-2 rounded-lg text-slate-400 hover:text-blue-500 hover:bg-slate-200/60 dark:hover:bg-slate-800 shrink-0">
+                  <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 p-6 rounded-2xl bg-gradient-to-br from-slate-900 via-[#111827] to-blue-950 text-white border border-slate-800 flex flex-col items-center justify-center text-center shadow-lg">
+              <div class="flex items-center gap-2 text-xs font-semibold text-blue-300 mb-3">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Waktu Indonesia Barat (WIB)
+              </div>
+              <div class="flex items-center gap-2">
+                <div id="clock-h" class="flip-digit bg-slate-900/90 border border-slate-700">--</div>
+                <span class="text-2xl font-bold text-blue-400">:</span>
+                <div id="clock-m" class="flip-digit bg-slate-900/90 border border-slate-700">--</div>
+                <span class="text-2xl font-bold text-blue-400">:</span>
+                <div id="clock-s" class="flip-digit bg-blue-600 border border-blue-500">--</div>
+              </div>
+              <p id="clock-date" class="text-xs text-slate-300 mt-3.5 font-medium">Memuat tanggal...</p>
+            </div>
+          </div>
+
+          <!-- 6 Auto-Calculated Notification Cards -->
+          <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5">
+            <div onclick="ui.taskFilter='pending'; navigateTo('akademik')" class="cursor-pointer p-4 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 hover:border-rose-500/60 transition">
+              <div class="flex justify-between text-[11px] font-semibold text-slate-500 mb-1.5"><span>Overdue Sem ${sem}</span><i data-lucide="alert-circle" class="w-4 h-4 text-rose-500"></i></div>
+              <p class="text-2xl font-extrabold ${overdue ? 'text-rose-500' : ''}">${overdue}</p>
+            </div>
+            <div onclick="ui.taskFilter='pending'; navigateTo('akademik')" class="cursor-pointer p-4 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 hover:border-amber-500/60 transition">
+              <div class="flex justify-between text-[11px] font-semibold text-slate-500 mb-1.5"><span>Deadline Hari Ini</span><i data-lucide="clock" class="w-4 h-4 text-amber-500"></i></div>
+              <p class="text-2xl font-extrabold ${dueToday ? 'text-amber-500' : ''}">${dueToday}</p>
+            </div>
+            <div onclick="navigateTo('akademik')" class="cursor-pointer p-4 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 hover:border-blue-500/60 transition">
+              <div class="flex justify-between text-[11px] font-semibold text-slate-500 mb-1.5"><span>Ujian Sem ${sem}</span><i data-lucide="file-check" class="w-4 h-4 text-blue-500"></i></div>
+              <p class="text-2xl font-extrabold">${semExams.length}</p>
+            </div>
+            <div onclick="navigateTo('akademik')" class="cursor-pointer p-4 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 hover:border-emerald-500/60 transition">
+              <div class="flex justify-between text-[11px] font-semibold text-slate-500 mb-1.5"><span>Goals Sem ${sem}</span><i data-lucide="target" class="w-4 h-4 text-emerald-500"></i></div>
+              <p class="text-2xl font-extrabold text-emerald-500">${goalsDone}/${goals.length}</p>
+            </div>
+            <div onclick="navigateTo('karier')" class="cursor-pointer p-4 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 hover:border-indigo-500/60 transition">
+              <div class="flex justify-between text-[11px] font-semibold text-slate-500 mb-1.5"><span>Lamaran Aktif</span><i data-lucide="briefcase" class="w-4 h-4 text-indigo-500"></i></div>
+              <p class="text-2xl font-extrabold">${activeJobs}</p>
+            </div>
+            <div onclick="navigateTo('karier')" class="cursor-pointer p-4 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 hover:border-purple-500/60 transition">
+              <div class="flex justify-between text-[11px] font-semibold text-slate-500 mb-1.5"><span>Proyek & Org</span><i data-lucide="award" class="w-4 h-4 text-purple-500"></i></div>
+              <p class="text-2xl font-extrabold">${state.portfolios.length + state.experiences.length}</p>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800">
+            <h3 class="text-sm font-extrabold mb-3 flex items-center gap-2"><i data-lucide="zap" class="w-4 h-4 text-blue-500"></i> Mau Ngapain Hari Ini?</h3>
+            <div class="flex flex-wrap gap-2.5">
+              <button onclick="openTaskModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Buat Task (Sem ${sem})</button>
+              <button onclick="openSemGoalModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700"><i data-lucide="target" class="w-3.5 h-3.5 text-emerald-500"></i> Buat Goals</button>
+              <button onclick="openExamModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700"><i data-lucide="file-text" class="w-3.5 h-3.5 text-amber-500"></i> Tambah Ujian</button>
+              <button onclick="openJobModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700"><i data-lucide="briefcase" class="w-3.5 h-3.5 text-indigo-500"></i> Tambah Lamaran</button>
+              <button onclick="openQuickNoteModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700"><i data-lucide="sticky-note" class="w-3.5 h-3.5 text-purple-500"></i> Catatan Baru</button>
+            </div>
+          </div>
+
+          <!-- Pending Tasks & Shortcut Hub -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7 p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold flex items-center gap-2"><i data-lucide="list-checks" class="w-4 h-4 text-rose-500"></i> Tugas Belum Selesai — Semester ${sem}</h3>
+                <button onclick="ui.taskFilter='all'; navigateTo('akademik')" class="text-xs font-semibold text-blue-500 hover:underline">Lihat Semua (${semTasks.length}) →</button>
+              </div>
+              ${pending.length === 0 ? `<p class="text-xs text-emerald-500 font-semibold py-5 text-center">Semua tugas Semester ${sem} sudah selesai! 🎉</p>` : `
+                <div class="space-y-2">
+                  ${pending.slice(0, 6).map(t => {
+                    const cd = countdownBadge(t.deadline, t.done);
+                    return `
+                      <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-[#0b0f19] border border-slate-200/80 dark:border-slate-800">
+                        <label class="flex items-start gap-2.5 min-w-0 cursor-pointer">
+                          <input type="checkbox" onchange="toggleTask(${t.id})" class="mt-0.5 rounded text-blue-600" />
+                          <div class="min-w-0">
+                            <p class="text-xs font-bold truncate">${esc(t.title)}</p>
+                            <p class="text-[10px] text-slate-400">${esc(t.course)} • DL: ${fmtIndo(t.deadline)}</p>
+                          </div>
+                        </label>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${cd.cls}">${cd.text}</span>
+                      </div>`;
+                  }).join('')}
+                </div>`}
+            </div>
+
+            <div class="lg:col-span-5 p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-4">
+              <h3 class="text-sm font-extrabold flex items-center gap-2"><i data-lucide="compass" class="w-4 h-4 text-indigo-500"></i> Shortcut Hub</h3>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="navigateTo('akademik')" class="p-2.5 rounded-xl text-left text-xs font-semibold bg-slate-50 dark:bg-[#0b0f19] hover:border-blue-500 border border-slate-200 dark:border-slate-800 transition">🎓 Academic Hub</button>
+                <button onclick="navigateTo('karier')" class="p-2.5 rounded-xl text-left text-xs font-semibold bg-slate-50 dark:bg-[#0b0f19] hover:border-blue-500 border border-slate-200 dark:border-slate-800 transition">💼 Career & CV</button>
+                <button onclick="navigateTo('weekly')" class="p-2.5 rounded-xl text-left text-xs font-semibold bg-slate-50 dark:bg-[#0b0f19] hover:border-blue-500 border border-slate-200 dark:border-slate-800 transition">📅 Weekly & Habit</button>
+                <button onclick="navigateTo('manifest')" class="p-2.5 rounded-xl text-left text-xs font-semibold bg-slate-50 dark:bg-[#0b0f19] hover:border-blue-500 border border-slate-200 dark:border-slate-800 transition">✨ Manifestation</button>
+                <button onclick="navigateTo('keuangan')" class="p-2.5 rounded-xl text-left text-xs font-semibold bg-slate-50 dark:bg-[#0b0f19] hover:border-blue-500 border border-slate-200 dark:border-slate-800 transition col-span-2">💰 Student Finance</button>
+              </div>
+              <div class="pt-2 border-t border-slate-200 dark:border-slate-800 flex flex-wrap gap-2">
+                <a href="https://elearning.polban.ac.id" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-500/20">POLBAN / LMS ↗</a>
+                <a href="https://www.linkedin.com/in/abdul-hakim-b191572ab/" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-500/20">LinkedIn Hakim ↗</a>
+                <a href="https://drive.google.com" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-500/20">Google Drive ↗</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Semester Goals & Graduation Roadmap -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-6 p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold">Goals Semester ${sem} (${goalsDone}/${goals.length})</h3>
+                <button onclick="openSemGoalModal()" class="text-xs font-semibold text-blue-500 hover:underline">+ Goal</button>
+              </div>
+              <div class="space-y-2">
+                ${goals.length === 0 ? `<p class="text-xs text-slate-400 py-4 text-center">Belum ada goals di Semester ${sem}.</p>` : goals.map(g => `
+                  <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-[#0b0f19] border border-slate-200/80 dark:border-slate-800 cursor-pointer">
+                    <input type="checkbox" ${g.done ? 'checked' : ''} onchange="toggleSemGoal(${sem}, ${g.id})" class="mt-0.5 rounded text-blue-600" />
+                    <div class="text-xs min-w-0">
+                      <span class="font-bold">${esc(g.icon)} ${esc(g.cat)}:</span>
+                      <span class="${g.done ? 'line-through text-slate-400' : 'text-slate-600 dark:text-slate-300'}"> ${esc(g.text)}</span>
+                    </div>
+                  </label>`).join('')}
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-3">
+              <h3 class="text-sm font-extrabold">Graduation Roadmap (D4 Adm. Bisnis)</h3>
+              <div class="space-y-2">
+                ${state.gradRoadmap.map(gr => `
+                  <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#0b0f19] border border-slate-200/80 dark:border-slate-800 text-xs">
+                    <div class="flex justify-between items-center gap-2">
+                      <span class="font-extrabold text-blue-600 dark:text-blue-400">${esc(gr.goal)}</span>
+                      <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-200/70 dark:bg-slate-800">${esc(gr.progress)}</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Target: ${esc(gr.target)} • Strategi: ${esc(gr.strategy)}</p>
+                  </div>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Daily Notes & Applying -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-2.5">
+              <div class="flex justify-between items-center"><h3 class="text-sm font-extrabold">Catatan Kesibukan Harian</h3><span class="text-[10px] text-emerald-500 font-semibold">Auto-save</span></div>
+              <textarea oninput="updateDailyNotes(this.value)" rows="4" class="w-full p-3 rounded-xl text-xs bg-slate-50 dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">${esc(state.dailyNotes)}</textarea>
+            </div>
+            <div class="p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-3">
+              <div class="flex justify-between items-center"><h3 class="text-sm font-extrabold">Program Sedang Didaftar (Applying)</h3><button onclick="openApplyingModal()" class="text-xs font-semibold text-blue-500 hover:underline">+ Tambah</button></div>
+              <div class="space-y-2">
+                ${state.applyingList.map(a => `
+                  <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-[#0b0f19] border border-slate-200/80 dark:border-slate-800">
+                    <label class="flex items-center gap-2 text-xs cursor-pointer">
+                      <input type="checkbox" ${a.done ? 'checked' : ''} onchange="toggleApplying(${a.id})" class="rounded text-blue-600" />
+                      <span class="${a.done ? 'line-through text-slate-400' : 'font-medium'}">${esc(a.name)}</span>
+                    </label>
+                    <button onclick="deleteApplying(${a.id})" class="text-slate-400 hover:text-rose-500"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                  </div>`).join('')}
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    // =========================================================================
+    // 6. MODULE 2: WEEKLY & AGENDA
+    // =========================================================================
+    function renderWeekly() {
+      const sem = state.activeSemester;
+      const y = ui.calYear, m = ui.calMonth;
+      const first = new Date(y, m, 1), last = new Date(y, m + 1, 0);
+      const startOffset = (first.getDay() + 6) % 7;
+      const monthLabel = first.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+      const today = isoDate(getWIB());
+
+      const calCells = [];
+      for (let i = 0; i < startOffset; i++) calCells.push('<div></div>');
+      for (let d = 1; d <= last.getDate(); d++) {
+        const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const hasTask = state.tasks.some(t => Number(t.semester) === sem && t.deadline === iso);
+        const hasExam = state.exams.some(e => Number(e.semester) === sem && e.date === iso);
+        const hasEv = state.agendaEvents.some(e => e.date === iso);
+        const isSel = ui.calSelected === iso;
+        calCells.push(`
+          <button onclick="selectCalDate('${iso}')" class="h-10 rounded-xl flex flex-col items-center justify-center text-xs font-semibold transition ${
+            isSel ? 'bg-blue-600 text-white' : iso === today ? 'bg-blue-500/15 text-blue-500 border border-blue-500/40' : 'hover:bg-slate-100 dark:hover:bg-slate-800'
+          }">
+            <span>${d}</span>
+            <div class="flex gap-1 mt-0.5">
+              ${hasTask ? `<span class="w-1.5 h-1.5 rounded-full ${isSel ? 'bg-amber-300' : 'bg-rose-500'}"></span>` : ''}
+              ${hasExam ? `<span class="w-1.5 h-1.5 rounded-full ${isSel ? 'bg-purple-200' : 'bg-purple-500'}"></span>` : ''}
+              ${hasEv ? `<span class="w-1.5 h-1.5 rounded-full ${isSel ? 'bg-emerald-300' : 'bg-blue-500'}"></span>` : ''}
+            </div>
+          </button>`);
+      }
+      const selEvents = state.agendaEvents.filter(e => e.date === ui.calSelected);
+      const selTasks = state.tasks.filter(t => Number(t.semester) === sem && t.deadline === ui.calSelected);
+      const selExams = state.exams.filter(e => Number(e.semester) === sem && e.date === ui.calSelected);
+
+      return `
+        <div class="space-y-6 fade-in">
+          <!-- Weekly Rhythm Grid -->
+          <section class="space-y-3">
+            <h3 class="text-sm font-extrabold flex items-center gap-2"><i data-lucide="calendar-days" class="w-4 h-4 text-blue-500"></i> Weekly To-Do & Ritme Mingguan</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3">
+              ${state.weeklyDays.map((wd, idx) => `
+                <div class="p-3.5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 flex flex-col gap-2.5">
+                  <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+                    <span class="text-xs font-extrabold text-blue-600 dark:text-blue-400">${wd.day}</span>
+                    <button onclick="openWeeklyTodoModal(${idx})" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-blue-500"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button>
+                  </div>
+                  <input value="${esc(wd.event)}" onchange="updateWeeklyMeta(${idx}, 'event', this.value)" placeholder="Fokus hari..." class="w-full px-2 py-1 rounded-lg text-[11px] bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/50 dark:border-blue-900/50" />
+                  <input value="${esc(wd.reminder)}" onchange="updateWeeklyMeta(${idx}, 'reminder', this.value)" placeholder="Reminder..." class="w-full px-2 py-1 rounded-lg text-[11px] bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/50 dark:border-amber-900/50" />
+                  <div class="space-y-1.5 flex-1">
+                    ${wd.todos.map(td => `
+                      <div class="flex items-start justify-between gap-1 text-[11px]">
+                        <label class="flex items-start gap-1.5 cursor-pointer">
+                          <input type="checkbox" ${td.done ? 'checked' : ''} onchange="toggleWeeklyTodo(${idx}, ${td.id})" class="mt-0.5 rounded text-blue-600" />
+                          <span class="${td.done ? 'line-through text-slate-400' : ''}">${esc(td.text)}</span>
+                        </label>
+                        <button onclick="deleteWeeklyTodo(${idx}, ${td.id})" class="text-slate-400 hover:text-rose-500 shrink-0"><i data-lucide="x" class="w-3 h-3"></i></button>
+                      </div>`).join('')}
+                  </div>
+                </div>`).join('')}
+            </div>
+          </section>
+
+          <!-- 7-Day Habit Tracker -->
+          <section class="p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i> Habit Tracker Mingguan</h3>
+              <button onclick="openHabitModal()" class="text-xs font-semibold text-blue-500 hover:underline">+ Habit</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full min-w-[540px] text-xs">
+                <thead>
+                  <tr class="text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                    <th class="py-2 text-left">Kebiasaan</th>
+                    ${DAY_SHORT.map(d => `<th class="py-2 text-center w-12">${d}</th>`).join('')}
+                    <th class="py-2 text-right w-14">Skor</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${state.habits.map(h => {
+                    const cnt = h.days.filter(Boolean).length;
+                    return `
+                      <tr class="border-b border-slate-100 dark:border-slate-800/60">
+                        <td class="py-2.5 font-semibold">${esc(h.name)}</td>
+                        ${h.days.map((v, di) => `<td class="py-2 text-center"><input type="checkbox" ${v ? 'checked' : ''} onchange="toggleHabit(${h.id}, ${di})" class="w-4 h-4 rounded text-emerald-600 cursor-pointer" /></td>`).join('')}
+                        <td class="py-2 text-right font-bold text-emerald-500">${cnt}/7</td>
+                      </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Time-Blocking Matrix -->
+          <section class="p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold flex items-center gap-2"><i data-lucide="grid" class="w-4 h-4 text-indigo-500"></i> Time-Blocking Matrix (06:00 – 22:00)</h3>
+              <div class="flex flex-wrap gap-1.5 text-[10px] font-semibold">
+                ${Object.values(TB_CATS).map(c => `<span class="px-2 py-0.5 rounded-md border ${c.cls}">${c.label}</span>`).join('')}
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full min-w-[700px] text-xs border-collapse">
+                <thead>
+                  <tr class="text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                    <th class="py-2 px-2 text-left w-16">Jam</th>
+                    ${DAYS.map(d => `<th class="py-2 px-2 text-center">${d}</th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody>
+                  ${TIME_SLOTS.map(slot => `
+                    <tr class="border-b border-slate-100 dark:border-slate-800/60">
+                      <td class="py-2 px-2 font-bold text-slate-400">${slot}</td>
+                      ${DAYS.map(day => {
+                        const key = `${day}_${slot}`;
+                        const item = state.timeBlocks[key];
+                        const cls = item && TB_CATS[item.cat] ? TB_CATS[item.cat].cls : 'bg-slate-50 dark:bg-[#0b0f19] text-slate-400 border-transparent hover:border-slate-300 dark:hover:border-slate-700';
+                        return `<td class="p-1"><button onclick="openTimeBlockModal('${key}')" class="w-full min-h-[32px] px-2 py-1 rounded-lg border text-[11px] font-semibold text-left truncate transition ${cls}">${item ? esc(item.text) : '+'}</button></td>`;
+                      }).join('')}
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Monthly Calendar -->
+          <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7 p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-sm font-extrabold capitalize">${monthLabel}</h3>
+                  <p class="text-[11px] text-slate-400">Merah: Tugas Sem ${sem} • Ungu: Ujian Sem ${sem} • Biru: Agenda</p>
+                </div>
+                <div class="flex gap-1.5">
+                  <button onclick="shiftCalMonth(-1)" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                  <button onclick="shiftCalMonth(1)" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                </div>
+              </div>
+              <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400 mb-2">
+                <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
+              </div>
+              <div class="grid grid-cols-7 gap-1">${calCells.join('')}</div>
+            </div>
+            <div class="lg:col-span-5 p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold">Detail: ${fmtIndo(ui.calSelected)}</h3>
+                <button onclick="openAgendaModal()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white">+ Agenda</button>
+              </div>
+              <div class="space-y-2 max-h-72 overflow-y-auto">
+                ${selEvents.length === 0 && selTasks.length === 0 && selExams.length === 0 ? `<p class="text-xs text-slate-400 py-6 text-center">Tidak ada agenda/deadline Sem ${sem}.</p>` : ''}
+                ${selEvents.map(e => `<div class="flex justify-between p-3 rounded-xl bg-blue-500/10 border border-blue-500/20"><div><p class="text-xs font-bold">${esc(e.title)}</p><p class="text-[10px] text-blue-500">${esc(e.type)}</p></div><button onclick="deleteAgenda(${e.id})" class="text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div>`).join('')}
+                ${selExams.map(ex => `<div class="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20"><p class="text-xs font-bold">${esc(ex.name)} (${esc(ex.type)})</p><p class="text-[10px] text-purple-500">Status: ${esc(ex.status)} • Nilai: ${esc(ex.grade)}</p></div>`).join('')}
+                ${selTasks.map(t => `<div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20"><p class="text-xs font-bold ${t.done ? 'line-through opacity-60' : ''}">${esc(t.title)}</p><p class="text-[10px] text-rose-500">${esc(t.course)} • ${t.done ? 'Selesai' : 'Aktif'}</p></div>`).join('')}
+              </div>
+            </div>
+          </section>
+        </div>`;
+    }
+
+    // =========================================================================
+    // 7. MODULE 3: AKADEMIK (SEMESTER 1-8 STRICT ISOLATION)
+    // =========================================================================
+    function calcGpa() {
+      const bySem = {};
+      SEMESTERS.forEach(s => bySem[s] = { pts: 0, sks: 0, ips: 0 });
+      let totPts = 0, totSks = 0;
+      state.courses.forEach(c => {
+        const sks = Number(c.sks) || 0;
+        const pt = GRADE_PTS[c.grade] ?? 0;
+        if (bySem[c.semester]) { bySem[c.semester].pts += sks * pt; bySem[c.semester].sks += sks; }
+        totPts += sks * pt; totSks += sks;
+      });
+      SEMESTERS.forEach(s => { bySem[s].ips = bySem[s].sks ? bySem[s].pts / bySem[s].sks : 0; });
+      return { bySem, ipk: totSks ? totPts / totSks : 0, totSks };
+    }
+
+    function renderAkademik() {
+      const sem = state.activeSemester;
+      const semTasks = state.tasks.filter(t => Number(t.semester) === sem);
+      const doneCnt = semTasks.filter(t => t.done).length;
+      const progPct = semTasks.length ? Math.round((doneCnt / semTasks.length) * 100) : 0;
+
+      const filtered = semTasks.filter(t => {
+        if (ui.taskFilter === 'pending' && t.done) return false;
+        if (ui.taskFilter === 'done' && !t.done) return false;
+        if (ui.taskSearch && !(`${t.title} ${t.course}`).toLowerCase().includes(ui.taskSearch.toLowerCase())) return false;
+        return true;
+      }).sort((a, b) => Number(a.done) - Number(b.done) || (a.deadline || '9999').localeCompare(b.deadline || '9999'));
+
+      const semCourses = state.courses.filter(c => Number(c.semester) === sem);
+      const semExams = state.exams.filter(e => Number(e.semester) === sem);
+      const semMats = state.materials.filter(m => Number(m.semester) === sem);
+      const gpa = calcGpa();
+
+      return `
+        <div class="space-y-6 fade-in">
+          <!-- Semester 1-8 Tabs -->
+          <div class="p-3.5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-3">
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+              ${SEMESTERS.map(s => {
+                const cnt = pendingCount(s);
+                const act = sem === s;
+                return `
+                  <button onclick="setActiveSemester(${s})" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold shrink-0 transition ${
+                    act ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
+                  }">
+                    <span>Sem ${s}</span>
+                    <span class="px-1.5 py-0.5 rounded-md text-[10px] ${act ? 'bg-white/20 text-white' : 'bg-blue-500/15 text-blue-500'}">${cnt}</span>
+                  </button>`;
+              }).join('')}
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+              <span class="font-bold text-slate-500 dark:text-slate-400">Tugas Sem ${sem}: ${doneCnt}/${semTasks.length} Selesai (${progPct}%)</span>
+              <div class="flex-1 min-w-[140px] h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                <div class="h-full bg-blue-600 rounded-full transition-all" style="width:${progPct}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tugas Semester X -->
+          <section class="p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold">Daftar Tugas — Semester ${sem}</h3>
+              <button onclick="openTaskModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white">+ Tambah Tugas Sem ${sem}</button>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex gap-1.5">
+                <button onclick="ui.taskFilter='pending'; renderModule()" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${ui.taskFilter === 'pending' ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">Belum Selesai (${semTasks.length - doneCnt})</button>
+                <button onclick="ui.taskFilter='all'; renderModule()" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${ui.taskFilter === 'all' ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">Semua (${semTasks.length})</button>
+                <button onclick="ui.taskFilter='done'; renderModule()" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${ui.taskFilter === 'done' ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">Selesai (${doneCnt})</button>
+              </div>
+              <input value="${esc(ui.taskSearch)}" oninput="ui.taskSearch=this.value; renderModule()" placeholder="Cari tugas / matkul..." class="px-3 py-1.5 rounded-xl text-xs bg-slate-50 dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 w-52" />
+            </div>
+            <div class="space-y-2 max-h-[420px] overflow-y-auto pr-1">
+              ${filtered.length === 0 ? `<p class="text-xs text-slate-400 py-6 text-center">Tidak ada tugas di Semester ${sem} untuk filter ini.</p>` : filtered.map(t => {
+                const cd = countdownBadge(t.deadline, t.done);
+                const pCls = t.priority === 'Tinggi' ? 'bg-rose-500/15 text-rose-500' : t.priority === 'Sedang' ? 'bg-amber-500/15 text-amber-500' : 'bg-slate-500/15 text-slate-400';
+                return `
+                  <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 dark:bg-[#0b0f19] border border-slate-200/80 dark:border-slate-800">
+                    <label class="flex items-start gap-2.5 cursor-pointer min-w-0">
+                      <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${t.id})" class="mt-0.5 rounded text-blue-600" />
+                      <div class="min-w-0">
+                        <p class="text-xs font-bold ${t.done ? 'line-through text-slate-400' : ''}">${esc(t.title)}</p>
+                        <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                          <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-500/10 text-blue-500">${esc(t.course)}</span>
+                          <span class="px-2 py-0.5 rounded text-[10px] font-semibold ${pCls}">${esc(t.priority)}</span>
+                          <span class="text-[10px] text-slate-400">DL: ${fmtIndo(t.deadline)}</span>
+                        </div>
+                      </div>
+                    </label>
+                    <div class="flex items-center gap-2">
+                      <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${cd.cls}">${cd.text}</span>
+                      <button onclick="deleteTask(${t.id})" class="p-1 text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- Ujian / Exams Semester X -->
+          <section class="p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold">Ujian & Evaluasi — Semester ${sem}</h3>
+              <button onclick="openExamModal()" class="text-xs font-semibold text-blue-500 hover:underline">+ Tambah Ujian</button>
+            </div>
+            ${semExams.length === 0 ? `<p class="text-xs text-slate-400 py-4 text-center">Belum ada jadwal ujian di Semester ${sem}.</p>` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                ${semExams.map(ex => `
+                  <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 flex justify-between items-start gap-2">
+                    <div>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-500/15 text-purple-500">${esc(ex.type)} • ${esc(ex.status)}</span>
+                      <h4 class="text-xs font-extrabold mt-1.5">${esc(ex.name)}</h4>
+                      <p class="text-[11px] text-slate-400 mt-0.5">${fmtIndo(ex.date)} • Nilai: <b class="${ex.grade === '44' ? 'text-rose-500' : 'text-emerald-500'}">${esc(ex.grade)}</b></p>
+                    </div>
+                    <button onclick="deleteExam(${ex.id})" class="text-slate-400 hover:text-rose-500"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                  </div>`).join('')}
+              </div>`}
+          </section>
+
+          <!-- Mata Kuliah, Presensi & Silabus -->
+          <section class="p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold">Mata Kuliah, Presensi & Silabus — Semester ${sem} (${gpa.bySem[sem].sks} SKS)</h3>
+              <button onclick="openCourseModal()" class="text-xs font-semibold text-blue-500 hover:underline">+ Tambah Matkul</button>
+            </div>
+            ${semCourses.length === 0 ? `<p class="text-xs text-slate-400 py-4 text-center">Belum ada mata kuliah di Semester ${sem}.</p>` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                ${semCourses.map(c => {
+                  const pct = c.total ? Math.round((c.attended / c.total) * 100) : 100;
+                  const warn = pct < 75;
+                  return `
+                    <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0b0f19] border ${warn ? 'border-rose-500/60' : 'border-slate-200 dark:border-slate-800'} space-y-2.5">
+                      <div class="flex justify-between items-start gap-2">
+                        <div>
+                          <h4 class="text-xs font-extrabold">${esc(c.name)} <span class="text-blue-500">(${c.sks} SKS)</span></h4>
+                          <p class="text-[11px] text-slate-400">${esc(c.lecturer)} • Bobot: ${esc(c.weight)}</p>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                          <select onchange="updateCourseGrade(${c.id}, this.value)" class="px-2 py-1 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                            ${Object.keys(GRADE_PTS).map(g => `<option value="${g}" ${c.grade === g ? 'selected' : ''}>${g}</option>`).join('')}
+                          </select>
+                          <button onclick="deleteCourse(${c.id})" class="text-slate-400 hover:text-rose-500"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                      </div>
+                      <div class="flex justify-between items-center text-[11px] font-bold">
+                        <span>Presensi: ${c.attended}/${c.total} (${pct}%)</span>
+                        <div class="flex gap-1.5">
+                          <button onclick="markAttend(${c.id}, 1)" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-500">+ Hadir</button>
+                          <button onclick="markAttend(${c.id}, 0)" class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-500">+ Absen</button>
+                        </div>
+                      </div>
+                      ${c.syllabus ? `<details class="text-[11px] text-slate-500 dark:text-slate-400"><summary class="cursor-pointer font-semibold text-blue-500">Lihat Silabus / Topik</summary><p class="mt-1.5 leading-relaxed">${esc(c.syllabus)}</p></details>` : ''}
+                    </div>`;
+                }).join('')}
+              </div>`}
+          </section>
+
+          <!-- Kalkulator IPK & Grafik -->
+          <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-5 p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-4">
+              <h3 class="text-sm font-extrabold">Ringkasan IPK & IPS</h3>
+              <div class="grid grid-cols-3 gap-2.5">
+                <div class="p-3.5 rounded-xl bg-blue-600 text-white"><p class="text-[10px] opacity-80">IPK (1–8)</p><p class="text-2xl font-extrabold">${gpa.ipk.toFixed(2)}</p></div>
+                <div class="p-3.5 rounded-xl bg-indigo-500/15 text-indigo-500"><p class="text-[10px] font-semibold">IPS Sem ${sem}</p><p class="text-2xl font-extrabold">${gpa.bySem[sem].ips.toFixed(2)}</p></div>
+                <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800"><p class="text-[10px] text-slate-400">Total SKS</p><p class="text-2xl font-extrabold">${gpa.totSks}</p></div>
+              </div>
+              <p class="text-[11px] text-slate-400">Ubah nilai huruf pada kartu mata kuliah di atas untuk simulasi IPK otomatis.</p>
+            </div>
+            <div class="lg:col-span-7 p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800">
+              <h3 class="text-sm font-extrabold mb-3">Grafik IPS Semester 1 – 8</h3>
+              <div class="h-44 relative"><canvas id="gpa-chart"></canvas></div>
+            </div>
+          </section>
+
+          <!-- Arsip Materi -->
+          <section class="p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold">Arsip Materi & Links — Semester ${sem}</h3>
+              <button onclick="openMaterialModal()" class="text-xs font-semibold text-blue-500 hover:underline">+ Tambah Link</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              ${semMats.length === 0 ? `<p class="text-xs text-slate-400 col-span-full text-center py-3">Belum ada link materi di Semester ${sem}.</p>` : semMats.map(m => `
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <span class="text-[10px] font-bold text-blue-500">${esc(m.course)}</span>
+                    <a href="${esc(m.url)}" target="_blank" rel="noopener" class="block text-xs font-bold hover:text-blue-500 truncate mt-0.5">${esc(m.title)} ↗</a>
+                  </div>
+                  <button onclick="deleteMaterial(${m.id})" class="text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                </div>`).join('')}
+            </div>
+          </section>
+        </div>`;
+    }
+
+    // =========================================================================
+    // 8. MODULE 4: KARIER & PORTOFOLIO
+    // =========================================================================
+    function renderKarier() {
+      return `
+        <div class="space-y-6 fade-in">
+          <!-- Lamaran Kerja Gallery -->
+          <section class="p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold">Lamaran Kerja (Gallery View)</h3>
+              <button onclick="openJobModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white">+ Lamaran</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+              ${state.jobs.map(j => `
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 space-y-3">
+                  <div class="flex justify-between items-start gap-2">
+                    <div><h4 class="text-xs font-extrabold">${esc(j.role)}</h4><p class="text-[11px] text-blue-500 font-semibold">${esc(j.company)} • ${fmtIndo(j.date)}</p></div>
+                    <button onclick="deleteJob(${j.id})" class="text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                  </div>
+                  <div class="space-y-1.5 text-xs">
+                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" ${j.applied ? 'checked' : ''} onchange="toggleJobStage(${j.id}, 'applied')" class="rounded text-blue-600" /> Sudah Lamar</label>
+                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" ${j.interview ? 'checked' : ''} onchange="toggleJobStage(${j.id}, 'interview')" class="rounded text-amber-500" /> Proses Interview</label>
+                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" ${j.callback ? 'checked' : ''} onchange="toggleJobStage(${j.id}, 'callback')" class="rounded text-emerald-500" /> Dipanggil Kembali</label>
+                  </div>
+                </div>`).join('')}
+            </div>
+          </section>
+
+          <!-- Experience & CV Log (6 Org/Event Records) -->
+          <section class="p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold">Experience & CV Log (${state.experiences.length} Pengalaman)</h3>
+              <button onclick="openExpModal()" class="text-xs font-semibold text-blue-500 hover:underline">+ Pengalaman</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${state.experiences.map(e => `
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 space-y-2">
+                  <div class="flex justify-between items-start gap-2">
+                    <div>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-500/15 text-blue-500">${esc(e.category)} • ${esc(e.status)}</span>
+                      <h4 class="text-xs font-extrabold mt-1">${esc(e.title)} — ${esc(e.role)}</h4>
+                      <p class="text-[10px] text-slate-400">${esc(e.period)}</p>
+                    </div>
+                    <button onclick="copyExp(${e.id})" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-blue-600 text-white hover:bg-blue-700 shrink-0">Salin untuk CV</button>
+                  </div>
+                  <p class="text-xs text-slate-600 dark:text-slate-300">${esc(e.desc)}</p>
+                </div>`).join('')}
+            </div>
+          </section>
+
+          <!-- Skills & Certs -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <section class="p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold">Skill Progress</h3>
+                <button onclick="openSkillModal()" class="text-xs font-semibold text-blue-500 hover:underline">+ Skill</button>
+              </div>
+              <div class="space-y-3">
+                ${state.skills.map(s => `
+                  <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1"><span>${esc(s.name)} <span class="text-[10px] text-slate-400">(${esc(s.status || 'Aktif')})</span></span><span class="text-blue-500">${s.pct}%</span></div>
+                    <input type="range" min="0" max="100" value="${s.pct}" onchange="updateSkill(${s.id}, this.value)" class="w-full accent-blue-600 cursor-pointer" />
+                  </div>`).join('')}
+              </div>
+            </section>
+
+            <section class="p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold">Arsip Sertifikasi</h3>
+                <button onclick="openCertModal()" class="text-xs font-semibold text-blue-500 hover:underline">+ Sertifikat</button>
+              </div>
+              <div class="space-y-2">
+                ${state.certs.map(c => `
+                  <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 flex justify-between items-center">
+                    <div><p class="text-xs font-bold">${esc(c.title)}</p><p class="text-[10px] text-slate-400">${esc(c.issuer)} • ID: ${esc(c.cred)}</p></div>
+                    <button onclick="deleteCert(${c.id})" class="text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                  </div>`).join('')}
+              </div>
+            </section>
+          </div>
+
+          <!-- Portfolio Showcase (3 Real Projects) -->
+          <section class="p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold">Portfolio Showcase (${state.portfolios.length} Proyek)</h3>
+              <button onclick="openPortfolioModal()" class="text-xs font-semibold text-blue-500 hover:underline">+ Proyek</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+              ${state.portfolios.map(p => `
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 space-y-2">
+                  <div class="flex justify-between items-center">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500/15 text-indigo-500">${esc(p.role)} • ${esc(p.status)}</span>
+                    <button onclick="deletePortfolio(${p.id})" class="text-slate-400 hover:text-rose-500"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                  </div>
+                  <h4 class="text-xs font-extrabold">${esc(p.title)} <span class="text-slate-400 font-normal">— ${esc(p.org)}</span></h4>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">${esc(p.desc)}</p>
+                  <a href="${esc(p.url)}" target="_blank" rel="noopener" class="inline-block text-[11px] font-bold text-blue-500 hover:underline">Buka Tautan ↗</a>
+                </div>`).join('')}
+            </div>
+          </section>
+        </div>`;
+    }
+
+    // =========================================================================
+    // 9. MODULE 5: MANIFESTATION JOURNAL
+    // =========================================================================
+    function toSpotifyEmbed(url) {
+      const m = String(url || '').match(/open\.spotify\.com\/(playlist|album|track)\/([a-zA-Z0-9]+)/);
+      return m ? `https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator&theme=0` : 'https://open.spotify.com/embed/playlist/37i9dQZF1DX8Uebhn9wzrS?utm_source=generator&theme=0';
+    }
+    function renderManifest() {
+      const dates = Object.keys(state.journals).sort().reverse();
+      const lists = [
+        { key: 'goals', title: 'My Goals' },
+        { key: 'affirmation', title: 'Daily Affirmation' },
+        { key: 'learn', title: 'Yang Mau Dipelajari' },
+        { key: 'manifested', title: 'Hal yang Dimanifestasikan' }
+      ];
+      return `
+        <div class="space-y-6 fade-in">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-4 p-6 rounded-2xl bg-gradient-to-br from-indigo-950 via-slate-900 to-blue-950 text-white border border-slate-800 flex flex-col justify-center items-center text-center">
+              <p class="text-xs font-semibold text-indigo-300 mb-1">Mindful Moment (WIB)</p>
+              <p id="manifest-clock" class="text-4xl font-extrabold tracking-tight tabular-nums">--:--:--</p>
+              <p class="text-xs text-slate-300 mt-2">Tarik napas, fokus pada rasa syukur & tujuanmu.</p>
+            </div>
+            <div class="lg:col-span-8 p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-3">
+              <div class="flex flex-wrap gap-2">
+                <input id="spotify-input" value="${esc(state.spotifyUrl)}" placeholder="Paste link Spotify Playlist..." class="flex-1 min-w-[200px] px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800" />
+                <button onclick="saveSpotify()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">Muat Playlist</button>
+              </div>
+              <iframe style="border-radius:12px" src="${toSpotifyEmbed(state.spotifyUrl)}" width="100%" height="152" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+            </div>
+          </div>
+
+          <section class="p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold">Daily Journaling</h3>
+              <input type="date" value="${ui.journalDate}" onchange="ui.journalDate=this.value; renderModule()" class="px-3 py-1.5 rounded-xl text-xs bg-slate-50 dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800" />
+            </div>
+            <textarea oninput="saveJournal(this.value)" rows="4" class="w-full p-3.5 rounded-xl text-xs bg-slate-50 dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Tuliskan pikiran & progresmu hari ini...">${esc(state.journals[ui.journalDate] || '')}</textarea>
+            <div class="flex flex-wrap gap-1.5">
+              ${dates.slice(0, 8).map(d => `<button onclick="ui.journalDate='${d}'; renderModule()" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold ${d === ui.journalDate ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">${fmtIndo(d)}</button>`).join('')}
+            </div>
+          </section>
+
+          <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${[{ k: 'rencana', t: 'Rencana' }, { k: 'kebiasaan', t: 'Kebiasaan' }, { k: 'gratitude', t: 'Yang Disyukuri' }, { k: 'goals', t: 'Goals' }].map(r => `
+              <div class="p-4 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-2">
+                <h4 class="text-xs font-extrabold text-blue-500">${r.t}</h4>
+                <textarea oninput="saveReflection('${r.k}', this.value)" rows="4" class="w-full p-2.5 rounded-xl text-xs bg-slate-50 dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800">${esc(state.reflection[r.k] || '')}</textarea>
+              </div>`).join('')}
+          </section>
+
+          <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${lists.map(l => `
+              <div class="p-4 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-2.5">
+                <div class="flex justify-between items-center">
+                  <h4 class="text-xs font-extrabold">${l.title}</h4>
+                  <button onclick="openManifestItemModal('${l.key}')" class="text-blue-500 hover:bg-blue-500/10 p-1 rounded-lg"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button>
+                </div>
+                <div class="space-y-1.5">
+                  ${(state.manifestLists[l.key] || []).map(it => `
+                    <div class="flex items-start justify-between gap-1.5 text-xs">
+                      <label class="flex items-start gap-2 cursor-pointer">
+                        <input type="checkbox" ${it.done ? 'checked' : ''} onchange="toggleManifestItem('${l.key}', ${it.id})" class="mt-0.5 rounded text-blue-600" />
+                        <span class="${it.done ? 'line-through text-slate-400' : ''}">${esc(it.text)}</span>
+                      </label>
+                      <button onclick="deleteManifestItem('${l.key}', ${it.id})" class="text-slate-400 hover:text-rose-500"><i data-lucide="x" class="w-3 h-3"></i></button>
+                    </div>`).join('')}
+                </div>
+              </div>`).join('')}
+          </section>
+        </div>`;
+    }
+
+    // =========================================================================
+    // 10. MODULE 6: KEUANGAN
+    // =========================================================================
+    function renderKeuangan() {
+      const inc = state.transactions.filter(t => t.type === 'income').reduce((a, b) => a + Number(b.amount), 0);
+      const exp = state.transactions.filter(t => t.type === 'expense').reduce((a, b) => a + Number(b.amount), 0);
+      const bal = inc - exp;
+      const pct = state.budgetLimit ? Math.min(100, Math.round((exp / state.budgetLimit) * 100)) : 0;
+      const barCls = pct >= 90 ? 'bg-rose-500' : pct >= 70 ? 'bg-amber-500' : 'bg-emerald-500';
+
+      return `
+        <div class="space-y-6 fade-in">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800"><p class="text-xs text-slate-400 font-semibold">Total Pemasukan</p><p class="text-2xl font-extrabold text-emerald-500 mt-1">${fmtRp(inc)}</p></div>
+            <div class="p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800"><p class="text-xs text-slate-400 font-semibold">Total Pengeluaran</p><p class="text-2xl font-extrabold text-rose-500 mt-1">${fmtRp(exp)}</p></div>
+            <div class="p-5 rounded-2xl bg-blue-600 text-white"><p class="text-xs opacity-85 font-semibold">Saldo Bersih</p><p class="text-2xl font-extrabold mt-1">${fmtRp(bal)}</p></div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-5 p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-3">
+              <h3 class="text-sm font-extrabold">Pengeluaran per Kategori</h3>
+              <div class="h-56 relative"><canvas id="finance-chart"></canvas></div>
+            </div>
+            <div class="lg:col-span-7 p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-5">
+              <div class="space-y-2">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                  <h3 class="text-sm font-extrabold">Batas Anggaran Bulanan</h3>
+                  <input type="number" value="${state.budgetLimit}" onchange="updateBudget(this.value)" class="w-36 px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-50 dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800" />
+                </div>
+                <div class="flex justify-between text-xs font-semibold"><span>Terpakai: ${fmtRp(exp)}</span><span class="${pct >= 90 ? 'text-rose-500' : pct >= 70 ? 'text-amber-500' : 'text-emerald-500'}">${pct}%</span></div>
+                <div class="w-full h-3 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="h-full ${barCls} rounded-full transition-all" style="width:${pct}%"></div></div>
+              </div>
+              <div class="space-y-2.5">
+                <div class="flex justify-between items-center"><h3 class="text-sm font-extrabold">Target Tabungan</h3><button onclick="openSavingModal()" class="text-xs font-semibold text-blue-500 hover:underline">+ Target</button></div>
+                ${state.savings.map(sv => {
+                  const sp = sv.target ? Math.min(100, Math.round((sv.current / sv.target) * 100)) : 0;
+                  return `
+                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 space-y-2">
+                      <div class="flex justify-between items-center text-xs font-bold">
+                        <span>${esc(sv.title)}</span>
+                        <button onclick="topUpSaving(${sv.id})" class="px-2.5 py-1 rounded-lg text-[10px] bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25">+ Rp 100rb</button>
+                      </div>
+                      <div class="flex justify-between text-[11px] text-slate-400"><span>${fmtRp(sv.current)} / ${fmtRp(sv.target)}</span><span>${sp}%</span></div>
+                      <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="h-full bg-blue-600 rounded-full" style="width:${sp}%"></div></div>
+                    </div>`;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <section class="p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-3">
+            <div class="flex justify-between items-center"><h3 class="text-sm font-extrabold">Riwayat Transaksi</h3><button onclick="openTxModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white">+ Transaksi</button></div>
+            <div class="space-y-2">
+              ${state.transactions.map(tx => `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 text-xs">
+                  <div><p class="font-bold">${esc(tx.title)}</p><p class="text-[10px] text-slate-400">${esc(tx.category)} • ${fmtIndo(tx.date)}</p></div>
+                  <div class="flex items-center gap-3">
+                    <span class="font-extrabold ${tx.type === 'income' ? 'text-emerald-500' : 'text-rose-500'}">${tx.type === 'income' ? '+' : '-'}${fmtRp(tx.amount)}</span>
+                    <button onclick="deleteTx(${tx.id})" class="text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                  </div>
+                </div>`).join('')}
+            </div>
+          </section>
+        </div>`;
+    }
+
+    // =========================================================================
+    // 11. CHARTS & CLOCK
+    // =========================================================================
+    function renderCharts() {
+      const isDark = state.theme !== 'light';
+      const txtColor = isDark ? '#94a3b8' : '#475569';
+      const gridColor = isDark ? 'rgba(148,163,184,0.1)' : 'rgba(15,23,42,0.08)';
+
+      if (charts.gpa) { charts.gpa.destroy(); charts.gpa = null; }
+      const gpaCanvas = document.getElementById('gpa-chart');
+      if (window.Chart && gpaCanvas) {
+        const gpa = calcGpa();
+        charts.gpa = new Chart(gpaCanvas, {
+          type: 'bar',
+          data: {
+            labels: SEMESTERS.map(s => 'Sem ' + s),
+            datasets: [{ label: 'IPS', data: SEMESTERS.map(s => Number(gpa.bySem[s].ips.toFixed(2))), backgroundColor: SEMESTERS.map(s => s === state.activeSemester ? '#2563eb' : 'rgba(99,102,241,0.45)'), borderRadius: 6 }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { min: 0, max: 4, ticks: { color: txtColor, font: { size: 10 } }, grid: { color: gridColor } },
+              x: { ticks: { color: txtColor, font: { size: 10 } }, grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      if (charts.finance) { charts.finance.destroy(); charts.finance = null; }
+      const finCanvas = document.getElementById('finance-chart');
+      if (window.Chart && finCanvas) {
+        const cats = {};
+        state.transactions.filter(t => t.type === 'expense').forEach(t => { cats[t.category] = (cats[t.category] || 0) + Number(t.amount); });
+        charts.finance = new Chart(finCanvas, {
+          type: 'doughnut',
+          data: {
+            labels: Object.keys(cats).length ? Object.keys(cats) : ['Belum ada'],
+            datasets: [{ data: Object.values(cats).length ? Object.values(cats) : [1], backgroundColor: ['#3b82f6', '#f59e0b', '#10b981', '#8b5cf6', '#ef4444'], borderWidth: 0 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { position: 'bottom', labels: { color: txtColor, boxWidth: 10, font: { size: 11 } } } } }
+        });
+      }
+    }
+
+    function updateClock() {
+      const d = getWIB();
+      const h = String(d.getHours()).padStart(2, '0');
+      const m = String(d.getMinutes()).padStart(2, '0');
+      const s = String(d.getSeconds()).padStart(2, '0');
+      const ch = document.getElementById('clock-h');
+      if (ch) {
+        ch.textContent = h;
+        document.getElementById('clock-m').textContent = m;
+        document.getElementById('clock-s').textContent = s;
+        document.getElementById('clock-date').textContent = d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        const hr = d.getHours();
+        const greet = hr < 11 ? 'Selamat Pagi' : hr < 15 ? 'Selamat Siang' : hr < 18 ? 'Selamat Sore' : 'Selamat Malam';
+        const gt = document.getElementById('greeting-text');
+        if (gt) gt.textContent = `${greet}, ${state.userName} 👋`;
+      }
+      const mc = document.getElementById('manifest-clock');
+      if (mc) mc.textContent = `${h}:${m}:${s}`;
+    }
+
+    // =========================================================================
+    // 12. RENDERER, MODALS & ACTIONS
+    // =========================================================================
+    function renderModule() {
+      const root = document.getElementById('app-content');
+      if (!root) return;
+      try {
+        if (ui.module === 'beranda') root.innerHTML = renderBeranda();
+        else if (ui.module === 'weekly') root.innerHTML = renderWeekly();
+        else if (ui.module === 'akademik') root.innerHTML = renderAkademik();
+        else if (ui.module === 'karier') root.innerHTML = renderKarier();
+        else if (ui.module === 'manifest') root.innerHTML = renderManifest();
+        else if (ui.module === 'keuangan') root.innerHTML = renderKeuangan();
+        refreshIcons(); updateClock(); renderCharts();
+      } catch (err) {
+        root.innerHTML = `<div class="p-6 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-500 text-sm">Error: ${esc(err.message)}</div>`;
+      }
+    }
+
+    // Beranda
+    function shuffleQuote() { state.quoteIndex = (state.quoteIndex + 1) % QUOTES.length; saveState(); renderModule(); }
+    function updateDailyNotes(v) { state.dailyNotes = v; saveState(); }
+    function toggleSemGoal(sem, id) { const g = (state.semGoals[sem] || []).find(x => x.id === id); if (g) g.done = !g.done; saveState(); renderModule(); }
+    function openSemGoalModal() {
+      openModal(`Tambah Goal — Semester ${state.activeSemester}`, `
+        <form onsubmit="submitSemGoal(event)" class="space-y-3">
+          <input id="sg-cat" required placeholder="Kategori (mis. Academic / Skill / Competition)" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+          <input id="sg-txt" required placeholder="Target spesifik..." class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+          <div class="flex justify-end"><button class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white">Simpan</button></div>
+        </form>`);
+    }
+    function submitSemGoal(e) { e.preventDefault(); state.semGoals[state.activeSemester].push({ id: uid(), icon: '🎯', cat: document.getElementById('sg-cat').value.trim(), text: document.getElementById('sg-txt').value.trim(), done: false }); saveState(); closeModal(); renderModule(); showToast('Goal ditambahkan!', 'success'); }
+    function openQuickNoteModal() { openModal('Tambah Catatan', `<form onsubmit="submitQuickNote(event)" class="space-y-3"><textarea id="qn-txt" required rows="3" class="w-full p-3 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" placeholder="Catatan baru..."></textarea><div class="flex justify-end"><button class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white">Simpan</button></div></form>`); }
+    function submitQuickNote(e) { e.preventDefault(); state.dailyNotes = (state.dailyNotes ? state.dailyNotes + '\n• ' : '• ') + document.getElementById('qn-txt').value.trim(); saveState(); closeModal(); renderModule(); }
+    function openApplyingModal() { openModal('Tambah Program Applying', `<form onsubmit="submitApplying(event)" class="space-y-3"><input id="ap-name" required placeholder="Nama program" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /><div class="flex justify-end"><button class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white">Simpan</button></div></form>`); }
+    function submitApplying(e) { e.preventDefault(); state.applyingList.unshift({ id: uid(), name: document.getElementById('ap-name').value.trim(), done: false }); saveState(); closeModal(); renderModule(); }
+    function toggleApplying(id) { const a = state.applyingList.find(x => x.id === id); if (a) a.done = !a.done; saveState(); renderModule(); }
+    function deleteApplying(id) { state.applyingList = state.applyingList.filter(x => x.id !== id); saveState(); renderModule(); }
+
+    // Weekly & Habits
+    function updateWeeklyMeta(idx, f, v) { state.weeklyDays[idx][f] = v; saveState(); }
+    function openWeeklyTodoModal(idx) { openModal(`Tambah Tugas — ${state.weeklyDays[idx].day}`, `<form onsubmit="submitWeeklyTodo(event, ${idx})" class="space-y-3"><input id="wt-txt" required placeholder="Tugas harian..." class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /><div class="flex justify-end"><button class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white">Tambah</button></div></form>`); }
+    function submitWeeklyTodo(e, idx) { e.preventDefault(); state.weeklyDays[idx].todos.push({ id: uid(), text: document.getElementById('wt-txt').value.trim(), done: false }); saveState(); closeModal(); renderModule(); }
+    function toggleWeeklyTodo(idx, id) { const t = state.weeklyDays[idx].todos.find(x => x.id === id); if (t) t.done = !t.done; saveState(); renderModule(); }
+    function deleteWeeklyTodo(idx, id) { state.weeklyDays[idx].todos = state.weeklyDays[idx].todos.filter(x => x.id !== id); saveState(); renderModule(); }
+    function toggleHabit(id, di) { const h = state.habits.find(x => x.id === id); if (h) h.days[di] = h.days[di] ? 0 : 1; saveState(); renderModule(); }
+    function openHabitModal() { openModal('Tambah Habit', `<form onsubmit="submitHabit(event)" class="space-y-3"><input id="hb-name" required placeholder="Nama kebiasaan..." class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /><div class="flex justify-end"><button class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white">Simpan</button></div></form>`); }
+    function submitHabit(e) { e.preventDefault(); state.habits.push({ id: uid(), name: document.getElementById('hb-name').value.trim(), days: [0,0,0,0,0,0,0] }); saveState(); closeModal(); renderModule(); }
+    function openTimeBlockModal(key) {
+      const cur = state.timeBlocks[key] || { text: '', cat: 'work' };
+      openModal(`Blok Waktu (${key.replace('_', ' ')})`, `
+        <form onsubmit="submitTimeBlock(event, '${key}')" class="space-y-3">
+          <input id="tb-txt" value="${esc(cur.text)}" placeholder="Aktivitas (kosongkan untuk hapus)" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+          <select id="tb-cat" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">${Object.entries(TB_CATS).map(([k, v]) => `<option value="${k}" ${cur.cat === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select>
+          <div class="flex justify-end"><button class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white">Simpan</button></div>
+        </form>`);
+    }
+    function submitTimeBlock(e, key) { e.preventDefault(); const t = document.getElementById('tb-txt').value.trim(); if (!t) delete state.timeBlocks[key]; else state.timeBlocks[key] = { text: t, cat: document.getElementById('tb-cat').value }; saveState(); closeModal(); renderModule(); }
+    function shiftCalMonth(d) { ui.calMonth += d; if (ui.calMonth < 0) { ui.calMonth = 11; ui.calYear--; } if (ui.calMonth > 11) { ui.calMonth = 0; ui.calYear++; } renderModule(); }
+    function selectCalDate(iso) { ui.calSelected = iso; renderModule(); }
+    function openAgendaModal() { openModal('Tambah Agenda', `<form onsubmit="submitAgenda(event)" class="space-y-3"><input id="ag-title" required placeholder="Judul agenda" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /><input id="ag-date" type="date" value="${ui.calSelected}" required class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /><input id="ag-type" value="Event" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /><div class="flex justify-end"><button class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white">Simpan</button></div></form>`); }
+    function submitAgenda(e) { e.preventDefault(); state.agendaEvents.push({ id: uid(), title: document.getElementById('ag-title').value.trim(), date: document.getElementById('ag-date').value, type: document.getElementById('ag-type').value.trim() || 'Event' }); saveState(); closeModal(); renderModule(); }
+    function deleteAgenda(id) { state.agendaEvents = state.agendaEvents.filter(x => x.id !== id); saveState(); renderModule(); }
+
+    // Akademik
+    function openTaskModal() {
+      openModal(`Buat Tugas — Semester ${state.activeSemester}`, `
+        <form onsubmit="submitTask(event)" class="space-y-3">
+          <input id="tk-title" required placeholder="Judul tugas" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="tk-course" required placeholder="Mata kuliah" class="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+            <select id="tk-sem" class="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">${SEMESTERS.map(s => `<option value="${s}" ${state.activeSemester === s ? 'selected' : ''}>Semester ${s}</option>`).join('')}</select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="tk-dl" type="date" value="${isoDate(getWIB())}" class="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+            <select id="tk-prio" class="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"><option>Tinggi</option><option selected>Sedang</option><option>Rendah</option></select>
+          </div>
+          <div class="flex justify-end"><button class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white">Simpan</button></div>
+        </form>`);
+    }
+    function submitTask(e) { e.preventDefault(); state.tasks.unshift({ id: uid(), semester: Number(document.getElementById('tk-sem').value), title: document.getElementById('tk-title').value.trim(), course: document.getElementById('tk-course').value.trim(), deadline: document.getElementById('tk-dl').value, priority: document.getElementById('tk-prio').value, done: false }); saveState(); closeModal(); renderChrome(); renderModule(); showToast('Tugas ditambahkan!', 'success'); }
+    function toggleTask(id) { const t = state.tasks.find(x => x.id === id); if (t) t.done = !t.done; saveState(); renderChrome(); renderModule(); }
+    function deleteTask(id) { state.tasks = state.tasks.filter(x => x.id !== id); saveState(); renderChrome(); renderModule(); }
+
+    function openExamModal() {
+      openModal(`Tambah Ujian — Semester ${state.activeSemester}`, `
+        <form onsubmit="submitExam(event)" class="space-y-3">
+          <input id="ex-name" required placeholder="Nama Ujian / Mata Kuliah" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+          <div class="grid grid-cols-2 gap-2">
+            <select id="ex-type" class="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"><option>Ujian</option><option>Presentasi</option><option>Proyek</option><option>Kompetisi</option></select>
+            <input id="ex-date" type="date" value="${isoDate(getWIB())}" required class="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="ex-st" class="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"><option>Akan Datang</option><option>Selesai</option></select>
+            <input id="ex-gr" placeholder="Nilai (opsional)" class="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+          </div>
+          <div class="flex justify-end"><button class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white">Simpan</button></div>
+        </form>`);
+    }
+    function submitExam(e) { e.preventDefault(); state.exams.unshift({ id: uid(), semester: state.activeSemester, name: document.getElementById('ex-name').value.trim(), type: document.getElementById('ex-type').value, date: document.getElementById('ex-date').value, status: document.getElementById('ex-st').value, grade: document.getElementById('ex-gr').value.trim() || '-' }); saveState(); closeModal(); renderModule(); showToast('Ujian ditambahkan!', 'success'); }
+    function deleteExam(id) { state.exams = state.exams.filter(x => x.id !== id); saveState(); renderModule(); }
+
+    function openCourseModal() {
+      openModal(`Tambah Mata Kuliah — Semester ${state.activeSemester}`, `
+        <form onsubmit="submitCourse(event)" class="space-y-3">
+          <input id="cs-name" required placeholder="Nama Mata Kuliah" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="cs-sks" type="number" min="1" max="6" value="2" required class="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+            <select id="cs-gr" class="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">${Object.keys(GRADE_PTS).map(g => `<option>${g}</option>`).join('')}</select>
+          </div>
+          <input id="cs-lect" placeholder="Dosen Pengampu" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+          <textarea id="cs-syl" rows="2" placeholder="Silabus singkat (opsional)" class="w-full p-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></textarea>
+          <div class="flex justify-end"><button class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white">Simpan</button></div>
+        </form>`);
+    }
+    function submitCourse(e) { e.preventDefault(); state.courses.push({ id: uid(), semester: state.activeSemester, name: document.getElementById('cs-name').value.trim(), sks: Number(document.getElementById('cs-sks').value), lecturer: document.getElementById('cs-lect').value.trim() || '-', grade: document.getElementById('cs-gr').value, weight: '-', attended: 1, total: 1, syllabus: document.getElementById('cs-syl').value.trim() }); saveState(); closeModal(); renderModule(); }
+    function updateCourseGrade(id, g) { const c = state.courses.find(x => x.id === id); if (c) c.grade = g; saveState(); renderModule(); }
+    function markAttend(id, h) { const c = state.courses.find(x => x.id === id); if (c) { c.total++; if (h) c.attended++; } saveState(); renderModule(); }
+    function deleteCourse(id) { state.courses = state.courses.filter(x => x.id !== id); saveState(); renderModule(); }
+
+    function openMaterialModal() { openModal(`Tambah Materi — Semester ${state.activeSemester}`, `<form onsubmit="submitMaterial(event)" class="space-y-3"><input id="mt-title" required placeholder="Judul Materi" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /><input id="mt-course" required placeholder="Mata Kuliah" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /><input id="mt-url" type="url" required placeholder="https://..." class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /><div class="flex justify-end"><button class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white">Simpan</button></div></form>`); }
+    function submitMaterial(e) { e.preventDefault(); state.materials.unshift({ id: uid(), semester: state.activeSemester, title: document.getElementById('mt-title').value.trim(), course: document.getElementById('mt-course').value.trim(), url: document.getElementById('mt-url').value.trim() }); saveState(); closeModal(); renderModule(); }
+    function deleteMaterial(id) { state.materials = state.materials.filter(x => x.id !== id); saveState(); renderModule(); }
+
+    // Karier
+    function openJobModal() { openModal('Tambah Lamaran', `<form onsubmit="submitJob(event)" class="space-y-3"><input id="jb-role" required placeholder="Posisi" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /><input id="jb-comp" required placeholder="Perusahaan" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /><input id="jb-date" type="date" value="${isoDate(getWIB())}" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /><div class="flex justify-end"><button class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white">Simpan</button></div></form>`); }
+    function submitJob(e) { e.preventDefault(); state.jobs.unshift({ id: uid(), role: document.getElementById('jb-role').value.trim(), company: document.getElementById('jb-comp').value.trim(), date: document.getElementById('jb-date').value, applied: true, interview: false, callback: false }); saveState(); closeModal(); renderModule(); showToast('Lamaran ditambahkan!', 'success'); }
+    function toggleJobStage(id, st) { const j = state.jobs.find(x => x.id === id); if (j) j[st] = !j[st]; saveState(); renderModule(); }
+    function deleteJob(id) { state.jobs = state.jobs.filter(x => x.id !== id); saveState(); renderModule(); }
+    function openExpModal() { openModal('Tambah Pengalaman', `<form onsubmit="submitExp(event)" class="space-y-3"><input id="ex-t" required placeholder="Nama Kegiatan / Organisasi" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /><input id="ex-r" required placeholder="Peran / Jabatan" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /><input id="ex-p" placeholder="Periode" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /><textarea id="ex-d" required rows="2" placeholder="Hasil / Dampak" class="w-full p-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></textarea><div class="flex justify-end"><button class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white">Simpan</button></div></form>`); }
+    function submitExp(e) { e.preventDefault(); state.experiences.unshift({ id: uid(), title: document.getElementById('ex-t').value.trim(), category: 'Organisasi', role: document.getElementById('ex-r').value.trim(), period: document.getElementById('ex-p').value.trim() || '-', status: 'Selesai', desc: document.getElementById('ex-d').value.trim() }); saveState(); closeModal(); renderModule(); }
+    function copyExp(id) { const e = state.experiences.find(x => x.id === id); if (e) copyText(`${e.title} — ${e.role} (${e.period})\n• ${e.desc}`); }
+    function openSkillModal() { openModal('Tambah Skill', `<form onsubmit="submitSkill(event)" class="space-y-3"><input id="sk-n" required placeholder="Nama Skill" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /><input id="sk-p" type="number" min="0" max="100" value="50" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /><div class="flex justify-end"><button class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white">Simpan</button></div></form>`); }
+    function submitSkill(e) { e.preventDefault(); state.skills.push({ id: uid(), name: document.getElementById('sk-n').value.trim(), status: 'Aktif', pct: Number(document.getElementById('sk-p').value) }); saveState(); closeModal(); renderModule(); }
+    function updateSkill(id, v) { const s = state.skills.find(x => x.id === id); if (s) s.pct = Number(v); saveState(); renderModule(); }
+    function openCertModal() { openModal('Tambah Sertifikat', `<form onsubmit="submitCert(event)" class="space-y-3"><input id="cr-t" required placeholder="Judul Sertifikat" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /><input id="cr-i" required placeholder="Penerbit" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /><input id="cr-c" placeholder="ID Kredensial" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /><div class="flex justify-end"><button class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white">Simpan</button></div></form>`); }
+    function submitCert(e) { e.preventDefault(); state.certs.unshift({ id: uid(), title: document.getElementById('cr-t').value.trim(), issuer: document.getElementById('cr-i').value.trim(), cred: document.getElementById('cr-c').value.trim() || '-' }); saveState(); closeModal(); renderModule(); }
+    function deleteCert(id) { state.certs = state.certs.filter(x => x.id !== id); saveState(); renderModule(); }
+    function openPortfolioModal() { openModal('Tambah Proyek', `<form onsubmit="submitPortfolio(event)" class="space-y-3"><input id="pf-t" required placeholder="Judul Proyek" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /><input id="pf-o" required placeholder="Instansi / Program" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /><input id="pf-r" required placeholder="Peran" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /><textarea id="pf-d" required rows="2" placeholder="Deskripsi" class="w-full p-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></textarea><input id="pf-u" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /><div class="flex justify-end"><button class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white">Simpan</button></div></form>`); }
+    function submitPortfolio(e) { e.preventDefault(); state.portfolios.unshift({ id: uid(), title: document.getElementById('pf-t').value.trim(), org: document.getElementById('pf-o').value.trim(), role: document.getElementById('pf-r').value.trim(), status: 'Selesai', desc: document.getElementById('pf-d').value.trim(), url: document.getElementById('pf-u').value.trim() || 'https://www.linkedin.com/in/abdul-hakim-b191572ab/' }); saveState(); closeModal(); renderModule(); }
+    function deletePortfolio(id) { state.portfolios = state.portfolios.filter(x => x.id !== id); saveState(); renderModule(); }
+
+    // Manifestation
+    function saveSpotify() { state.spotifyUrl = document.getElementById('spotify-input').value.trim(); saveState(); renderModule(); showToast('Playlist Spotify dimuat!', 'success'); }
+    function saveJournal(v) { state.journals[ui.journalDate] = v; saveState(); }
+    function saveReflection(k, v) { state.reflection[k] = v; saveState(); }
+    function openManifestItemModal(key) { openModal('Tambah Item Manifestasi', `<form onsubmit="submitManifestItem(event, '${key}')" class="space-y-3"><input id="mf-txt" required placeholder="Tulis target / afirmasi..." class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /><div class="flex justify-end"><button class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white">Simpan</button></div></form>`); }
+    function submitManifestItem(e, key) { e.preventDefault(); if (!state.manifestLists[key]) state.manifestLists[key] = []; state.manifestLists[key].unshift({ id: uid(), text: document.getElementById('mf-txt').value.trim(), done: false }); saveState(); closeModal(); renderModule(); }
+    function toggleManifestItem(key, id) { const it = (state.manifestLists[key] || []).find(x => x.id === id); if (it) it.done = !it.done; saveState(); renderModule(); }
+    function deleteManifestItem(key, id) { state.manifestLists[key] = (state.manifestLists[key] || []).filter(x => x.id !== id); saveState(); renderModule(); }
+
+    // Keuangan
+    function updateBudget(v) { state.budgetLimit = Math.max(0, Number(v) || 0); saveState(); renderModule(); }
+    function openTxModal() { openModal('Tambah Transaksi', `<form onsubmit="submitTx(event)" class="space-y-3"><input id="tx-t" required placeholder="Keterangan" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /><div class="grid grid-cols-2 gap-2"><select id="tx-tp" class="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"><option value="expense">Pengeluaran</option><option value="income">Pemasukan</option></select><input id="tx-c" required placeholder="Kategori" class="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /></div><input id="tx-a" type="number" min="1" required placeholder="Nominal (Rp)" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /><div class="flex justify-end"><button class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white">Simpan</button></div></form>`); }
+    function submitTx(e) { e.preventDefault(); state.transactions.unshift({ id: uid(), date: isoDate(getWIB()), title: document.getElementById('tx-t').value.trim(), type: document.getElementById('tx-tp').value, category: document.getElementById('tx-c').value.trim(), amount: Number(document.getElementById('tx-a').value) }); saveState(); closeModal(); renderModule(); }
+    function deleteTx(id) { state.transactions = state.transactions.filter(x => x.id !== id); saveState(); renderModule(); }
+    function openSavingModal() { openModal('Tambah Target Tabungan', `<form onsubmit="submitSaving(event)" class="space-y-3"><input id="sv-t" required placeholder="Nama Target" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /><input id="sv-g" type="number" min="1000" required placeholder="Target (Rp)" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /><div class="flex justify-end"><button class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white">Simpan</button></div></form>`); }
+    function submitSaving(e) { e.preventDefault(); state.savings.push({ id: uid(), title: document.getElementById('sv-t').value.trim(), current: 0, target: Number(document.getElementById('sv-g').value) }); saveState(); closeModal(); renderModule(); }
+    function topUpSaving(id) { const s = state.savings.find(x => x.id === id); if (s) s.current += 100000; saveState(); renderModule(); showToast('Tabungan +Rp 100.000!', 'success'); }
+
+    // Data Controls (Export / Import Both Formats / Reset)
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `working-space-hakim-${isoDate(getWIB())}.json`;
+      a.click();
+      showToast('Backup JSON berhasil diunduh!', 'success');
+    }
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          state = parsed && parsed.sems ? convertLegacyImport(parsed) : normalizeState(parsed);
+          saveState(); applyTheme(); renderChrome(); renderModule();
+          showToast('Data JSON berhasil diimpor!', 'success');
+        } catch (err) { showToast('File JSON tidak valid.', 'error'); }
+      };
+      reader.readAsText(file);
+    }
+    function openResetModal() {
+      openModal('Reset ke Data Asli Semester 1?', `
+        <div class="space-y-4">
+          <p class="text-xs text-slate-500 dark:text-slate-400">Semua data akan dikembalikan ke dataset asli Semester 1 milik Abdul Hakim (76 tugas, 8 matkul, 7 ujian, 6 organisasi, 3 proyek). Lanjutkan?</p>
+          <div class="flex justify-end gap-2">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">Batal</button>
+            <button onclick="confirmReset()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white">Ya, Reset</button>
+          </div>
+        </div>`);
+    }
+    function confirmReset() { state = createDefaultState(); saveState(); closeModal(); applyTheme(); renderChrome(); renderModule(); showToast('Data Semester 1 dimuat ulang!', 'info'); }
+
+    // Bootstrap
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        applyTheme();
+        renderChrome();
+        renderModule();
+        if (clockTimer) clearInterval(clockTimer);
+        clockTimer = setInterval(updateClock, 1000);
+      } catch (e) { console.error(e); }
+    });
+  </script>
+</body>
+</html>
